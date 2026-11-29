@@ -1,9 +1,10 @@
-name: Build and publish documentation
+name: Build and deploy documentation
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,7 +16,9 @@ concurrency:
 jobs:
   validate:
     name: Build documentation (strict)
-    if: github.event_name == 'pull_request'
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -33,7 +36,9 @@ jobs:
 
   benchmark:
     name: Measure merged revision
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -81,13 +86,14 @@ jobs:
 
   build-site:
     name: Build the site with current benchmark data
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: benchmark
     runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
-      pages: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -109,40 +115,56 @@ jobs:
           python scripts/build_docs_site.py benchmark/postgres-load.json
           --output site --expected-revision '${{ github.sha }}'
           --language-report benchmark/language-jmh.json
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload the built site
-        uses: actions/upload-pages-artifact@v4
+      - name: Upload the built site for deployment
+        uses: actions/upload-artifact@v4
         with:
+          name: efs-docs-site
           path: site
+          retention-days: 1
 
   deploy:
-    name: Publish and verify the documentation site
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Deploy and verify Cloudflare Worker
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build-site
     runs-on: ubuntu-latest
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      actions: read
+      contents: read
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-      - name: Verify project path and published benchmark reports
+      - uses: actions/checkout@v6
+      - name: Download the built site
+        uses: actions/download-artifact@v4
+        with:
+          name: efs-docs-site
+          path: site
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Deploy static assets to Cloudflare Workers
+        run: npx --yes wrangler@4.148.0 deploy --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify documentation, reports, and root site
         env:
           PUBLISHED_SITE_URL: https://wearelunatic.com/encrypted-fuzzy-search/
         run: |
           set -euo pipefail
           for path in / /getting-started/ /benchmarks/latest/ /data/latest.json /data/language-jmh.json; do
-            curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 10 \
+            curl --fail --location --silent --show-error --retry 8 --retry-all-errors --retry-delay 10 \
               "${PUBLISHED_SITE_URL%/}${path}" --output /dev/null
           done
-          curl --fail --silent --show-error \
+          curl --fail --location --silent --show-error \
             "${PUBLISHED_SITE_URL%/}/data/latest.json" \
             | python -c 'import json,sys; assert json.load(sys.stdin)["schema"] == "efs.benchmark-report.v1"'
-          curl --fail --silent --show-error \
+          curl --fail --location --silent --show-error \
             "${PUBLISHED_SITE_URL%/}/data/language-jmh.json" \
             | python -c 'import json,sys; assert json.load(sys.stdin)["schema"] == "efs.multilingual-component-report.v1"'
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            "${PUBLISHED_SITE_URL%/}/not-a-real-documentation-page/")
+          test "$status" = 404
+          curl --fail --location --silent --show-error --retry 8 --retry-all-errors --retry-delay 10 \
+            https://wearelunatic.com/ --output /dev/null

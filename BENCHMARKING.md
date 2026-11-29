@@ -12,7 +12,7 @@ To ensure the report finishes before a pull request can merge, a repository main
 
 After each push to `main`, the documentation workflow runs a longer PostgreSQL load profile and a multilingual JMH profile against that merged revision. It publishes both JSON reports with the performance page. The multilingual report covers each configured language tag and includes throughput, p50/p95/p99 transform latency, provider and transform IDs, the source revision, workload, and runtime details. Reports contain synthetic aggregates and runtime metadata only; they exclude fixture values, protected tokens, and keys.
 
-For a new or recreated repository setup, a maintainer must open **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**, and allow the `github-pages` deployment environment. The current site is published at [wearelunatic.com/encrypted-fuzzy-search](https://wearelunatic.com/encrypted-fuzzy-search/). The organization website repository owns the root domain; this repository publishes only under `/encrypted-fuzzy-search/`.
+The site is published on Cloudflare Workers at [wearelunatic.com/encrypted-fuzzy-search](https://wearelunatic.com/encrypted-fuzzy-search/). Before the first deployment, configure the Cloudflare account and zone, reserve the two path-scoped Worker routes, and add the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` repository secrets. The organization website repository continues to own the root domain. See [contributor hosting setup](CONTRIBUTING.md#documentation-site) for the setup, route scope, and recovery steps.
 
 ## Goals and comparison boundary
 

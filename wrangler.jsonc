@@ -1,0 +1,21 @@
+{
+  "name": "encrypted-fuzzy-search-docs",
+  "compatibility_date": "2026-10-13",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "wearelunatic.com/encrypted-fuzzy-search",
+      "zone_name": "wearelunatic.com"
+    },
+    {
+      "pattern": "wearelunatic.com/encrypted-fuzzy-search/*",
+      "zone_name": "wearelunatic.com"
+    }
+  ],
+  "assets": {
+    "directory": "./site",
+    "base_path": "/encrypted-fuzzy-search",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
