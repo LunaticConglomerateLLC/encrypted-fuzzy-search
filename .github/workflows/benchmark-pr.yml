@@ -129,4 +129,4 @@ jobs:
         with:
           name: pr-performance-comparison
           path: comparison/*.json
-          retention-days: 14
+          retention-days: 90
