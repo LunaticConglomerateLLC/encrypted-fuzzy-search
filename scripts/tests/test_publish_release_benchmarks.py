@@ -98,9 +98,9 @@ class PublishReleaseBenchmarksTest(unittest.TestCase):
         pr.update({"merged_at": "2026-11-30T10:00:00Z", "merge_commit_sha": "c" * 40})
         responses = [
             [pr],
+            [{"filename": "search-core/src/main/java/Search.java"}],
             {"workflow_runs": [{"id": 123, "head_sha": revision, "conclusion": "success", "created_at": "2026-11-30T10:05:00Z"}]},
             {"artifacts": [{"name": publisher.ARTIFACT_NAME, "expired": False}]},
-            {"html_url": "https://github.com/example/project/actions/runs/123", "created_at": "2026-11-30T10:05:00Z"},
         ]
 
         def fake_api(*_args, **_kwargs):
@@ -125,18 +125,28 @@ class PublishReleaseBenchmarksTest(unittest.TestCase):
 
         self.assertEqual("v1.2.3", metadata["release_tag"])
         self.assertEqual("c" * 40, metadata["release_revision"])
-        self.assertEqual(42, metadata["pull_request_number"])
+        self.assertEqual("b" * 40, metadata["baseline_revision"])
         self.assertEqual(revision, metadata["candidate_revision"])
-        self.assertEqual(123, metadata["benchmark_run_id"])
+        self.assertEqual(
+            {
+                "schema",
+                "release_tag",
+                "release_revision",
+                "baseline_revision",
+                "candidate_revision",
+            },
+            set(metadata),
+        )
 
-    def test_skips_expired_artifact_and_rejects_unmerged_pr(self) -> None:
+    def test_fails_on_newest_relevant_pr_without_falling_back_to_older_artifact(self) -> None:
         revision = "a" * 40
-        expired_pr = pull_request(revision)
-        expired_pr.update({"merged_at": "2026-11-30T10:00:00Z", "merge_commit_sha": "c" * 40})
-        unmerged_pr = pull_request("d" * 40)
-        unmerged_pr.update({"merged_at": None, "merge_commit_sha": "e" * 40})
+        newest_pr = pull_request(revision)
+        newest_pr.update({"number": 43, "merged_at": "2026-11-30T11:00:00Z", "merge_commit_sha": "c" * 40})
+        older_pr = pull_request("d" * 40)
+        older_pr.update({"merged_at": "2026-11-30T10:00:00Z", "merge_commit_sha": "e" * 40})
         responses = [
-            [expired_pr, unmerged_pr],
+            [newest_pr, older_pr],
+            [{"filename": "postgres-adapter/src/main/java/Store.java"}],
             {"workflow_runs": [{"id": 123, "head_sha": revision, "conclusion": "success", "created_at": "2026-11-30T10:05:00Z"}]},
             {"artifacts": [{"name": publisher.ARTIFACT_NAME, "expired": True}]},
         ]
@@ -146,8 +156,45 @@ class PublishReleaseBenchmarksTest(unittest.TestCase):
                 "command",
                 return_value=CompletedProcess([], 0, "", ""),
             ):
-                with self.assertRaisesRegex(RuntimeError, "No successful, unexpired"):
+                with self.assertRaisesRegex(RuntimeError, "newest performance-relevant.*no valid"):
                     publisher.prepare("example/project", "v1.2.3", "c" * 40, Path(directory) / "out")
+        self.assertEqual([], responses)
+
+    def test_skips_docs_only_pr_and_uses_latest_relevant_pr(self) -> None:
+        revision = "a" * 40
+        docs_pr = pull_request("d" * 40)
+        docs_pr.update({"number": 44, "merged_at": "2026-11-30T11:00:00Z", "merge_commit_sha": "c" * 40})
+        code_pr = pull_request(revision)
+        code_pr.update({"merged_at": "2026-11-30T10:00:00Z", "merge_commit_sha": "e" * 40})
+        responses = [
+            [docs_pr, code_pr],
+            [{"filename": "docs/guides/search.md"}],
+            [{"filename": "search-core/src/main/java/Search.java"}],
+            {"workflow_runs": [{"id": 123, "head_sha": revision, "conclusion": "success", "created_at": "2026-11-30T10:05:00Z"}]},
+            {"artifacts": [{"name": publisher.ARTIFACT_NAME, "expired": False}]},
+        ]
+
+        def fake_api(*_args, **_kwargs):
+            return responses.pop(0)
+
+        def fake_command(arguments, *, check=True):
+            if arguments[0] == "git":
+                return CompletedProcess(arguments, 0, "", "")
+            output = Path(arguments[arguments.index("--dir") + 1])
+            output.mkdir(parents=True, exist_ok=True)
+            (output / "comparison.json").write_text(json.dumps(comparison(revision)), encoding="utf-8")
+            (output / "language-jmh.json").write_text(json.dumps(language_report(revision)), encoding="utf-8")
+            return CompletedProcess(arguments, 0, "", "")
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "benchmark"
+            with patch.object(publisher, "api", side_effect=fake_api), patch.object(
+                publisher, "command", side_effect=fake_command
+            ):
+                publisher.prepare("example/project", "v1.2.3", "c" * 40, output)
+            metadata = json.loads((output / "provenance.json").read_text(encoding="utf-8"))
+        self.assertEqual(revision, metadata["candidate_revision"])
+        self.assertEqual([], responses)
 
 
 if __name__ == "__main__":

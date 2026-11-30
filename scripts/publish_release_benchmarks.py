@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.build_docs_site import validate_language_report
+from scripts import performance_scope
 
 
 ARTIFACT_NAME = "pr-performance-comparison"
@@ -155,6 +156,18 @@ def artifact_for_pr(
     return None
 
 
+def pull_request_changes_performance(repository: str, pull_request: dict[str, Any]) -> bool:
+    number = pull_request.get("number")
+    if not isinstance(number, int):
+        return False
+    files_response = api(repository, f"pulls/{number}/files", per_page="100")
+    if not isinstance(files_response, list):
+        return False
+    return performance_scope.any_relevant(
+        file.get("filename", "") for file in files_response if isinstance(file, dict)
+    )
+
+
 def prepare(repository: str, release_tag: str, release_revision: str, output: Path) -> None:
     prs = api(
         repository,
@@ -176,27 +189,23 @@ def prepare(repository: str, release_tag: str, release_revision: str, output: Pa
         merge_commit = pull_request.get("merge_commit_sha")
         if not isinstance(merge_commit, str) or not is_ancestor(merge_commit, release_revision):
             continue
+        if not pull_request_changes_performance(repository, pull_request):
+            continue
         downloaded = artifact_for_pr(repository, pull_request, output)
         if downloaded is None:
-            continue
-        run_id, comparison = downloaded
+            number = pull_request.get("number", "unknown")
+            revision = pull_request.get("headRefOid") or pull_request.get("head", {}).get("sha", "unknown")
+            raise RuntimeError(
+                f"The newest performance-relevant merged pull request #{number} "
+                f"({revision}) has no valid, unexpired benchmark artifact for its exact head; "
+                "rerun the PR benchmark before publishing this release"
+            )
+        _, comparison = downloaded
         revision = pull_request.get("headRefOid") or pull_request["head"]["sha"]
-        benchmark_run = api(repository, f"actions/runs/{run_id}")
-        pull_request_url = pull_request.get("html_url", "")
-        if not isinstance(pull_request_url, str) or not pull_request_url.startswith(
-            f"https://github.com/{repository}/pull/"
-        ):
-            raise ValueError("GitHub returned an invalid pull request URL")
         provenance = {
             "schema": "efs.published-benchmark.v1",
             "release_tag": release_tag,
             "release_revision": release_revision,
-            "pull_request_number": pull_request["number"],
-            "pull_request_title": pull_request.get("title", ""),
-            "pull_request_url": pull_request_url,
-            "benchmark_run_id": run_id,
-            "benchmark_run_url": benchmark_run.get("html_url", ""),
-            "benchmark_run_created_at": benchmark_run.get("created_at", ""),
             "baseline_revision": comparison["baseline_revision"],
             "candidate_revision": revision,
         }
@@ -205,8 +214,8 @@ def prepare(repository: str, release_tag: str, release_revision: str, output: Pa
         )
         return
     raise RuntimeError(
-        "No successful, unexpired PR performance artifact was found for a merged pull request "
-        "included in this release"
+        "No performance-relevant merged pull request was found in this release; "
+        "cannot identify benchmark data for publication"
     )
 
 
