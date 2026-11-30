@@ -27,3 +27,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
         run: gh workflow run docs.yml --ref "$RELEASE_TAG"
+      - name: Stage library artifacts for the release tag
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
+        run: gh workflow run stage-library.yml --ref "$RELEASE_TAG"

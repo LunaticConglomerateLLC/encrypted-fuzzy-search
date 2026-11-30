@@ -159,6 +159,37 @@ class DocumentationDeploymentTest(unittest.TestCase):
         self.assertEqual("${{ steps.release.outputs.tag_name }}", dispatch["env"]["RELEASE_TAG"])
         self.assertEqual('gh workflow run docs.yml --ref "$RELEASE_TAG"', dispatch["run"])
 
+    def test_release_please_dispatches_staging_for_the_created_tag(self) -> None:
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/release-please.yml").read_text(),
+            Loader=yaml.BaseLoader,
+        )
+        release_job = workflow["jobs"]["release-please"]
+        self.assertEqual("write", workflow["permissions"]["actions"])
+        dispatch = next(
+            step
+            for step in release_job["steps"]
+            if step.get("name") == "Stage library artifacts for the release tag"
+        )
+        self.assertEqual("steps.release.outputs.release_created == 'true'", dispatch["if"])
+        self.assertEqual('gh workflow run stage-library.yml --ref "$RELEASE_TAG"', dispatch["run"])
+
+    def test_library_staging_requires_a_release_tag_and_does_not_publish_automatically(self) -> None:
+        workflow = yaml.load(
+            (ROOT / ".github/workflows/stage-library.yml").read_text(),
+            Loader=yaml.BaseLoader,
+        )
+        self.assertEqual(["workflow_dispatch"], list(workflow["on"]))
+        self.assertEqual("read", workflow["permissions"]["contents"])
+        job = workflow["jobs"]["stage"]
+        self.assertEqual("github.ref_type == 'tag' && startsWith(github.ref_name, 'v')", job["if"])
+        self.assertEqual("maven-central-staging", job["environment"])
+        self.assertIn("git merge-base --is-ancestor", str(job["steps"]))
+        self.assertIn("publishToMavenCentral", str(job["steps"]))
+        self.assertIn("scripts/wait_for_central_validation.py", str(job["steps"]))
+        self.assertIn("does not publish it automatically", str(job["steps"]))
+        self.assertNotIn("automaticRelease=true", str(job["steps"]))
+
 
 if __name__ == "__main__":
     unittest.main()

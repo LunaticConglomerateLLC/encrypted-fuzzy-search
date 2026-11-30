@@ -1,0 +1,91 @@
+name: Stage library release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    name: Build and stage Maven artifacts
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    environment: maven-central-staging
+    timeout-minutes: 90
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Verify the tag points to main and matches the build version
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+          tag_version="${GITHUB_REF_NAME#v}"
+          build_version="$(./gradlew --no-daemon -q properties | sed -n 's/^version: //p' | head -n 1)"
+          test "$tag_version" = "$build_version"
+      - name: Check Central Portal and artifact-signing credentials are configured
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          SIGNING_KEY_ID: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$CENTRAL_USERNAME"
+          test -n "$CENTRAL_PASSWORD"
+          test -n "$SIGNING_KEY"
+          test -n "$SIGNING_KEY_ID"
+          test -n "$SIGNING_KEY_PASSWORD"
+      - name: Start disposable PostgreSQL test database
+        run: docker compose -f compose.test.yaml up --detach --wait --wait-timeout 60
+      - name: Test release sources
+        run: ./gradlew --no-daemon clean check
+      - name: Stop disposable PostgreSQL test database
+        if: always()
+        run: docker compose -f compose.test.yaml down --volumes --remove-orphans
+      - name: Stage signed artifacts in Central Portal
+        id: stage
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          publish_log="$RUNNER_TEMP/central-publish.log"
+          ./gradlew --no-daemon publishToMavenCentral 2>&1 | tee "$publish_log"
+          deployment_id="$(sed -nE 's/.*deployment id: ([[:alnum:]-]+).*/\1/p' "$publish_log" | tail -n 1)"
+          test -n "$deployment_id"
+          echo "deployment_id=$deployment_id" >> "$GITHUB_OUTPUT"
+      - name: Wait for Central Portal validation
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          CENTRAL_DEPLOYMENT_ID: ${{ steps.stage.outputs.deployment_id }}
+        run: python3 scripts/wait_for_central_validation.py
+      - name: Report the required Central Portal review
+        run: |
+          {
+            echo '## Maven Central validation passed'
+            echo
+            echo 'Deployment ID: `${{ steps.stage.outputs.deployment_id }}`'
+            echo 'Review the deployment contents in Central Portal and publish it there only after confirming the coordinates and module artifacts.'
+            echo 'This workflow stages the release and does not publish it automatically.'
+          } >> "$GITHUB_STEP_SUMMARY"
