@@ -1,7 +1,7 @@
 // Optional Spring Boot integration; framework support stays outside the core.
 
 plugins {
-    id("org.jetbrains.kotlin.jvm") version "2.4.21"
+    id("org.jetbrains.kotlin.jvm")
 }
 
 kotlin {
