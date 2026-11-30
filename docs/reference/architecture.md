@@ -1,21 +1,24 @@
-# Architecture and modules
+# Architecture
 
-EFS is a Java 21 multi-module Gradle project. The core modules have separate responsibilities; the PostgreSQL and Spring integrations sit on top of them.
+EFS separates cryptographic operations, search planning, language transforms, and storage. PostgreSQL and Spring Boot are optional integrations around the Java-first search API.
 
 ```text
-crypto-core ─┐
-             ├── search-core ── postgres-adapter ── spring-boot-starter (optional)
-language-core┘
+Java/Kotlin application ── EFS search service ── PostgreSQL adapter (optional)
+                                   │
+                                   ├── field encryption and scoped key derivation
+                                   ├── normalization and protected token strategies
+                                   └── candidate verification in application memory
+
+Optional Spring Boot configuration wires the application beans.
 ```
 
-| Module | Responsibility | External application dependency? |
+| Component | Responsibility | When it is used |
 | --- | --- | --- |
-| `crypto-core` | AES-GCM field encryption, HKDF key derivation, and exact or n-gram token primitives. | Yes, through the library. |
-| `language-core` | Unicode normalization and explicit, versioned language transforms. | Used by search; language provider dependencies apply when selected. |
-| `search-core` | Protected strategies, planning, candidate contracts, final scoring, and service API. | Yes, through the library. |
-| `postgres-adapter` | PostgreSQL repository for encrypted records and protected tokens. | Needed for PostgreSQL persistence. |
-| `spring-boot-starter` | Optional Spring Boot bean configuration. | Only for Spring Boot applications. |
-| `jmh-benchmarks` | Isolated JVM microbenchmarks. | No; benchmark-only. |
+| Cryptography and key derivation | AES-GCM field encryption, scoped key derivation, and exact or n-gram token generation. | Required by the search service. |
+| Search service | Strategy selection, candidate planning, accuracy contracts, and final scoring. | Required for indexing and search. |
+| Language transforms | Unicode normalization and explicit, versioned language variants. | Normalization is part of search; language providers are opt-in. |
+| PostgreSQL adapter | Stores encrypted records and protected tokens. | Use when PostgreSQL is the backing store. |
+| Spring Boot integration | Configures application beans when the required dependencies are present. | Optional for Spring Boot applications. |
 
 ## Write and search path
 
@@ -30,4 +33,4 @@ The database never needs the root key to match tokens. The application must stil
 
 ## Compatibility
 
-The build targets Java 21 bytecode and is checked on JDK 21 and 25. The API is Java-first and is compiled with a Kotlin consumer test. Transform IDs and token/ciphertext versions are persisted metadata; changing a transform or format can require reindexing or migration. The repository currently builds source but does not publish Maven artifacts. See [Build from source](../getting-started/installation.md).
+The API targets Java 21 and can be called from Kotlin. Transform IDs and token/ciphertext versions are persisted metadata; changing a transform or format can require reindexing or migration. See [availability and installation](../getting-started/installation.md) for the current distribution status.

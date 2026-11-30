@@ -1,43 +1,18 @@
 # Latest performance reports
 
-The documentation workflow runs a PostgreSQL load profile and a multilingual JMH profile on the merged revision. It validates both report schemas and their source revision, then adds the JSON reports to the published site. The report links below are generated from the site path so they continue to work under `/encrypted-fuzzy-search/`.
-
-<div class="grid cards" markdown>
-
--   **PostgreSQL load report**
-
-    ---
-
-    Full EFS versus synthetic plaintext control, including correctness, throughput, latency, and storage.
-
-    <span id="postgres-report-link">The report is added after the merged benchmark completes.</span>
-
--   **Multilingual JMH report**
-
-    ---
-
-    Per-provider transform throughput and latency percentiles for the explicitly configured language tags.
-
-    <span id="language-report-link">The report is added after the merged benchmark completes.</span>
-
-</div>
+These reports use synthetic data and are intended to help application teams understand the measured costs and limits of the current implementation. The PostgreSQL results compare two revisions of the full search path; the multilingual results measure language transforms in isolation. See the [benchmark methodology](index.md) before drawing conclusions from the numbers.
 
 <p id="report-status" role="status">Loading report metadata…</p>
+<p id="report-provenance"></p>
 <div id="postgres-report"></div>
-<p id="postgres-metadata"></p>
-<div id="language-report"></div>
 <p id="language-metadata"></p>
+<div id="language-report"></div>
+<p id="report-downloads"></p>
 
 <script>
 (() => {
   const status = document.getElementById("report-status");
   const dataUrl = (name) => new URL(`../../data/${name}`, document.baseURI);
-  const setDownload = (elementId, name, label) => {
-    const link = document.createElement("a");
-    link.href = dataUrl(name).toString();
-    link.textContent = label;
-    document.getElementById(elementId).replaceChildren(link);
-  };
   const makeTable = (headings, rows) => {
     const table = document.createElement("table");
     const thead = table.createTHead().insertRow();
@@ -58,43 +33,52 @@ The documentation workflow runs a PostgreSQL load profile and a multilingual JMH
   };
   const format = (value, digits = 2) => Number(value).toFixed(digits);
   Promise.all([
-    fetch(dataUrl("latest.json"), { cache: "no-store" }).then((response) => {
-      if (!response.ok) throw new Error("PostgreSQL report is not published yet");
+    fetch(dataUrl("comparison.json"), { cache: "no-store" }).then((response) => {
+      if (!response.ok) throw new Error("The release benchmark comparison is not available");
       return response.json();
     }),
     fetch(dataUrl("language-jmh.json"), { cache: "no-store" }).then((response) => {
-      if (!response.ok) throw new Error("Multilingual report is not published yet");
+      if (!response.ok) throw new Error("The multilingual report is not available");
       return response.json();
     }),
-  ]).then(([postgres, language]) => {
-    if (postgres.schema !== "efs.benchmark-report.v1"
-        || language.schema !== "efs.multilingual-component-report.v1") {
-      throw new Error("Published report schema is not supported");
+    fetch(dataUrl("provenance.json"), { cache: "no-store" }).then((response) => {
+      if (!response.ok) throw new Error("The report provenance is not available");
+      return response.json();
+    }),
+  ]).then(([comparison, language, provenance]) => {
+    if (comparison.schema !== "efs.benchmark-comparison.v1"
+        || language.schema !== "efs.multilingual-component-report.v1"
+        || provenance.schema !== "efs.published-benchmark.v1"
+        || comparison.candidate_revision !== provenance.candidate_revision
+        || language.source_revision !== provenance.candidate_revision) {
+      throw new Error("Published report metadata does not match");
     }
-    const postgresRows = [
-      ["Throughput (queries/s)", "completed_throughput_qps", 2],
-      ["Warm p50 (ms)", "warm_latency_ms_p50", 3],
-      ["Warm p95 (ms)", "warm_latency_ms_p95", 3],
-      ["Warm p99 (ms)", "warm_latency_ms_p99", 3],
-      ["Final recall", "final_recall", 4],
-      ["Final precision", "final_precision", 4],
-      ["No-match false-positive rate", "no_match_false_positive_rate", 4],
-      ["Candidate cap saturation", "candidate_limit_saturation_rate", 4],
-      ["Indexing (records/s)", "index_records_per_second", 2],
-      ["Token relation (bytes)", "postgres_token_relation_bytes", 0],
-      ["Record relation (bytes)", "postgres_record_relation_bytes", 0],
-    ].map(([label, key, digits]) => [
-      label,
-      ...postgres.results.map((result) => format(result[key], digits)),
-    ]);
+    const provenanceNode = document.getElementById("report-provenance");
+    provenanceNode.textContent = `Release ${provenance.release_tag} · candidate ${provenance.candidate_revision}`
+      + ` · baseline ${provenance.baseline_revision}`;
+
+    const metricLabels = [
+      ["completed_throughput_qps", "Throughput (queries/s)", 2],
+      ["warm_latency_ms_p50", "Warm p50 latency (ms)", 3],
+      ["warm_latency_ms_p95", "Warm p95 latency (ms)", 3],
+      ["warm_latency_ms_p99", "Warm p99 latency (ms)", 3],
+      ["final_recall", "Final recall", 4],
+      ["final_precision", "Final precision", 4],
+      ["no_match_false_positive_rate", "No-match false-positive rate", 4],
+      ["index_records_per_second", "Indexing (records/s)", 2],
+    ];
+    const postgresRows = comparison.results.flatMap((result) => metricLabels.map(([key, label, digits]) => {
+      const values = result.metrics[key];
+      const delta = values.delta_percent;
+      return [result.mode, label, format(values.baseline, digits), format(values.candidate, digits),
+        delta === null ? "n/a" : `${format(delta, 1)}%`];
+    }));
     document.getElementById("postgres-report").replaceChildren(
-      makeTable(["Measure", ...postgres.results.map((result) => result.mode)], postgresRows),
+      makeTable(["Mode", "Measure", "Baseline", "Candidate", "Change"], postgresRows),
     );
-    document.getElementById("postgres-metadata").textContent =
-      `Revision ${postgres.source_revision} · Java ${postgres.environment.java_version} · `
-      + `PostgreSQL ${postgres.results[0].postgres_version} · `
-      + `${postgres.corpus.record_count} synthetic records · `
-      + `${postgres.workload.concurrency} workers · generated ${postgres.generated_at_utc}`;
+    document.getElementById("language-metadata").textContent =
+      `Multilingual transforms · JMH ${language.environment.jmh_version} · Java ${language.environment.java_version} · `
+      + `${language.environment.os_name} ${language.environment.architecture}`;
     const languageRows = language.results.map((result) => [
       result.language_tag,
       result.provider_id,
@@ -106,15 +90,17 @@ The documentation workflow runs a PostgreSQL load profile and a multilingual JMH
     document.getElementById("language-report").replaceChildren(
       makeTable(["Language tag", "Provider", "Throughput (ops/µs)", "p50 (µs)", "p95 (µs)", "p99 (µs)"], languageRows),
     );
-    document.getElementById("language-metadata").textContent =
-      `Revision ${language.source_revision} · JMH ${language.environment.jmh_version} · `
-      + `Java ${language.environment.java_version} · ${language.environment.os_name} `
-      + `${language.environment.architecture} · synthetic provider-only workload`;
-    setDownload("postgres-report-link", "latest.json", "Download the PostgreSQL JSON report");
-    setDownload("language-report-link", "language-jmh.json", "Download the multilingual JSON report");
+    const links = document.getElementById("report-downloads");
+    for (const [name, label] of [["comparison.json", "PostgreSQL comparison JSON"],
+      ["language-jmh.json", "Multilingual report JSON"], ["provenance.json", "Report provenance JSON"]]) {
+      const link = document.createElement("a");
+      link.href = dataUrl(name).toString();
+      link.textContent = label;
+      links.append(link, document.createTextNode(" · "));
+    }
     status.textContent = "Reports loaded. Timing is informational and depends on the recorded runner and workload.";
   }).catch((error) => {
-    status.textContent = `${error.message}. Reports are published after the main-branch benchmark succeeds.`;
+    status.textContent = `${error.message}. A report may not be available for this documentation release.`;
   });
 })();
 </script>

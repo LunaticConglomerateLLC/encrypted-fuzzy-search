@@ -2,7 +2,7 @@ name: PR performance benchmark
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
 
 concurrency:
   group: pr-performance-${{ github.event.pull_request.number }}
@@ -14,7 +14,11 @@ permissions:
 jobs:
   compare:
     name: Compare performance with the target branch
-    if: github.event.pull_request.draft == false
+    if: >-
+      github.event.action == 'labeled' &&
+      github.event.label.name == 'run-performance' &&
+      github.event.pull_request.draft == false
+    environment: benchmark-review
     runs-on: ubuntu-latest
     steps:
       - name: Check out target branch revision
@@ -129,4 +133,4 @@ jobs:
         with:
           name: pr-performance-comparison
           path: comparison/*.json
-          retention-days: 14
+          retention-days: 90

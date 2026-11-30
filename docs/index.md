@@ -1,30 +1,72 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="efs-hero" markdown>
+<div class="efs-hero__content" markdown>
+
+<span class="efs-hero__eyebrow">Encrypted fields · protected search index</span>
+
 # Encrypted Fuzzy Search
 
-Encrypted Fuzzy Search (EFS) is a Java-first library for Java and Kotlin applications that need to search fields stored as ciphertext. It creates keyed search tokens so PostgreSQL can find candidate records without storing plaintext search values or raw character grams.
+EFS helps Java and Kotlin applications find exact or approximate matches for fields stored as ciphertext. It keeps search keys in the application and verifies retrieved candidates there.
 
-The application still sees plaintext while it encrypts a value and while it verifies search candidates. The database also sees structure in the token index. EFS reduces what is stored in the database; it does not make searchable data invisible.
+[Check whether EFS fits](getting-started/index.md){ .md-button .md-button--primary }
+[Read the security boundaries](security/index.md){ .md-button }
 
-## What EFS does
+</div>
+<div class="efs-hero__details">
+  <p>What EFS provides</p>
+  <ul>
+    <li>Encrypted field values</li>
+    <li>Keyed exact and n-gram tokens</li>
+    <li>Bounded candidate retrieval</li>
+    <li>Application-side matching</li>
+  </ul>
+  <p>Searchable tokens still reveal patterns about values and queries.</p>
+</div>
+</div>
 
-- Encrypts field values with authenticated AES-GCM.
-- Derives separate encryption and search-index keys for each key version, tenant, and field.
-- Stores encrypted records and keyed exact or character n-gram tokens in PostgreSQL.
-- Retrieves candidates, decrypts them in the application, and checks the selected match threshold.
-- Reports whether candidate retrieval is exact, bounded by a stated edit distance, or best-effort.
+## Choose a path
 
-## What EFS does not do
+<div class="grid cards efs-path-grid" markdown>
 
-- It does not hide equality, token frequency, token overlap, candidate records, or query patterns from someone who can observe the index and its use.
-- It does not replace application authentication, authorization, key custody, database access controls, or backup policy.
-- Its fuzzy n-gram retrieval does not promise to return every relevant record. Candidate limits can truncate results.
-- It does not publish stable Maven artifacts today. The repository currently builds the library from source.
-- It does not provide a production allowlist for optional deletion, phonetic, prefix, alias, or multilingual search. Those features require explicit opt-in and separate leakage review.
+-   **Assess the fit**
 
-## Start here
+    Understand where encrypted fuzzy search helps and what information the index still reveals.
 
-1. Read [whether EFS fits your use case](getting-started/index.md).
-2. [Build EFS from source](getting-started/installation.md), then follow the [first-search example](getting-started/quickstart.md).
-3. Review [search modes and their accuracy contracts](guides/search-modes.md) before choosing a query type.
-4. Read the [security boundaries](security/index.md) before storing real data.
+    [Read the fit guide →](getting-started/index.md)
 
-The [architecture guide](reference/architecture.md) describes how the modules fit together. The [benchmark guide](benchmarks/index.md) explains what the measurements include, and the [latest reports](benchmarks/latest.md) show the most recently published run.
+-   **Explore the integration**
+
+    Follow a Java example and see how PostgreSQL and Spring Boot fit into an application.
+
+    [Start with a search →](getting-started/quickstart.md)
+
+-   **Choose a search contract**
+
+    Compare exact, bounded, and approximate candidate retrieval before setting accuracy expectations.
+
+    [Review search modes →](guides/search-modes.md)
+
+-   **Interpret the measurements**
+
+    See what the synthetic benchmarks include, and where their results stop applying.
+
+    [Read the benchmark guide →](benchmarks/index.md)
+
+</div>
+
+## What EFS does and does not do
+
+EFS encrypts stored fields and creates keyed tokens that a PostgreSQL adapter can search. The application decrypts candidate records and checks them against the requested match rule. This reduces the plaintext stored in a database, but it does not make searchable data invisible.
+
+An observer can learn patterns from token equality, frequency, overlap, posting-list sizes, and access behavior. Candidate limits can also cut off relevant records. EFS does not replace caller authorization, key management, database controls, or backup policy. Read the [security guide](security/index.md) before using real data.
+
+## Current availability
+
+EFS is not currently published as a Java package with supported Maven or Gradle coordinates. See [availability and installation](getting-started/installation.md) before planning an integration.
+
+If you would like to improve EFS, see the [contribution guide](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/blob/main/CONTRIBUTING.md).

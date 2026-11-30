@@ -52,10 +52,10 @@ class CustomerLookup(private val search: EncryptedFuzzySearchService) {
 }
 ```
 
-The starter has no Kotlin runtime dependency. The repository compiles a Kotlin consumer integration test to check Java/Kotlin interoperability. For the default Spring beans, override one or more with application-provided beans when using another repository or search policy.
+The starter has no Kotlin runtime dependency. For the default Spring beans, override one or more with application-provided beans when using another repository or search policy.
 
 ## Database setup and authorization
 
-Spring Boot configures the `DataSource`; EFS uses it but does not manage schema migrations. Use the application's normal migration tool. `TokenIndexRepository.initializeSchema()` is intended for local development or tests, not as an unreviewed production startup action.
+Spring Boot configures the `DataSource`; EFS uses it but does not manage schema migrations. Use the application's normal migration tool. `TokenIndexRepository.initializeSchema()` can create the tables, but deployed applications should apply versioned migrations instead of creating schema automatically at startup.
 
 Authenticate and authorize the caller before searching. EFS scopes keys and database rows by tenant and field, but the library does not decide whether a caller may access those values. See [PostgreSQL integration](postgresql.md) and [security boundaries](../security/index.md).

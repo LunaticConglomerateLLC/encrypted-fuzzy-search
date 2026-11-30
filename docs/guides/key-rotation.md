@@ -14,4 +14,4 @@ Each record has one key version. Reindexing the record with a new key atomically
 6. Switch the host's active search-key list to the new ID after validation.
 7. Retire the old key only after rollback and backup-retention windows end and no records need it.
 
-The library does not perform the backfill, keep durable migration progress, delete keys, or certify that rotation is complete. Database backups can retain old ciphertext and tokens after live rows have been reindexed. See the [full rotation procedure in the source repository](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/blob/main/KEY_ROTATION.md).
+The library does not perform the backfill, keep durable migration progress, delete keys, or certify that rotation is complete. Database backups can retain old ciphertext and tokens after live rows have been reindexed. Include backups, replicas, logs, and retention windows in the application's rotation plan.

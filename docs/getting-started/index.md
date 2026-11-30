@@ -1,4 +1,4 @@
-# Is EFS right for this application?
+# Is EFS a fit for your application?
 
 EFS is for Java or Kotlin services that need to keep searchable fields encrypted in their database and can accept some information leakage from a protected index. PostgreSQL is the first storage adapter. You can use the core search and cryptographic modules without Spring.
 
@@ -10,10 +10,6 @@ EFS may fit your application when:
 - You can measure recall, precision, candidate volume, and storage cost on a representative synthetic or approved dataset.
 
 Choose a different design if a database observer must learn nothing about repeated values, searches, or which records are accessed. EFS does not hide access patterns or provide zero-leakage search. It also cannot protect plaintext from a compromised application process that has access to the keys.
-
-## Current distribution status
-
-The repository builds Gradle modules, but it does not publish them to Maven Central or another artifact registry. You cannot add EFS to an application as a released Maven dependency yet. For now, clone the repository and build it from source; see [Build from source](installation.md).
 
 ## Before a production evaluation
 

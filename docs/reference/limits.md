@@ -5,7 +5,7 @@ The API rejects invalid sizes instead of silently truncating input. The values b
 | Limit or default | Current behavior |
 | --- | --- |
 | Java bytecode | Java 21 target; tested on JDK 21 and 25. |
-| Search candidate limit | 1 to 1,000 in `EncryptedFuzzySearchService`. The adapter supports larger internal query limits, but the public service applies its own bound. |
+| Search candidate limit | `EncryptedFuzzySearchService` accepts from 1 to 1,000 candidates per query. |
 | Key versions in one migration search | At most 16 caller-selected key IDs. The candidate limit applies separately for each version. |
 | Canonical text input | At most 4,096 Unicode code points in the normalizer and language providers. Oversized values are rejected. |
 | Multilingual protected tokens | At most 4,096 distinct tokens across generated forms per indexed value or query. |
@@ -15,6 +15,6 @@ The API rejects invalid sizes instead of silently truncating input. The values b
 | Root key | At least 256 bits with `HmacSHA256`; the current HKDF implementation requires extractable key bytes. |
 | AES key | 256-bit AES for the current AES-GCM envelope. |
 
-The default production strategy allowlist contains exact equality and bigram/trigram token strategies. It disables aliases and language providers. Experimental scorers, calibrated scoring, prefix, Soundex, deletion, and language expansions are not made safe by this table; configure them only after reviewing their specific policy and leakage.
+The default policy enables exact equality and bigram/trigram token strategies. It disables aliases and language providers. Experimental scorers, calibrated scoring, prefix, Soundex, deletion, and language expansions need separate review for their specific accuracy and leakage.
 
-The 96-bit random GCM nonce has a global per-key usage limit. The stateless cipher cannot count use across processes; the host must track its usage and rotate before the accepted bound. See the [architecture details](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/blob/main/ARCHITECTURE.md) and [key rotation guide](../guides/key-rotation.md).
+AES-GCM uses a random 96-bit nonce. NIST limits random-IV use to at most 2^32 encryptions under one key across all application instances. The stateless cipher cannot count use across processes, so the host application must track the global per-key total and rotate before reaching that limit. See [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final) and the [key rotation guide](../guides/key-rotation.md).

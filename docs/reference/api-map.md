@@ -17,4 +17,4 @@ This page points to the public API areas by task. Names below refer to packages 
 
 Most applications should start with the service facade and repository rather than calling cryptographic primitives directly. The primitives are available for adapter authors and carefully reviewed integrations. Never store raw normalized search values or raw n-grams as a shortcut.
 
-For code examples see [First search](../getting-started/quickstart.md), [Spring Boot](../guides/spring-boot.md), [multilingual search](../guides/multilingual.md), and the [test examples](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/tree/main/postgres-adapter/src/test/java/io/github/lunaticconglomeratellc/encryptedfuzzysearch/postgres).
+For examples see [First search](../getting-started/quickstart.md), [Spring Boot](../guides/spring-boot.md), and [multilingual search](../guides/multilingual.md).
