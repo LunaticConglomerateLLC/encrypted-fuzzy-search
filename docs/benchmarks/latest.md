@@ -1,6 +1,6 @@
 # Latest performance reports
 
-This release page shows results from the most recent merged pull request included in the release that has a successful performance comparison. The PostgreSQL results compare that pull request with its target branch. The multilingual results measure the same pull request's provider transforms. The documentation release does not run benchmarks again. See the [benchmark methodology](index.md) for workload details and limits.
+These reports use synthetic data and are intended to help application teams understand the measured costs and limits of the current implementation. The PostgreSQL results compare two revisions of the full search path; the multilingual results measure language transforms in isolation. See the [benchmark methodology](index.md) before drawing conclusions from the numbers.
 
 <p id="report-status" role="status">Loading report metadata…</p>
 <p id="report-provenance"></p>
@@ -53,15 +53,9 @@ This release page shows results from the most recent merged pull request include
         || language.source_revision !== provenance.candidate_revision) {
       throw new Error("Published report metadata does not match");
     }
-    const provenanceLink = document.createElement("a");
-    provenanceLink.href = provenance.pull_request_url;
-    provenanceLink.textContent = `PR #${provenance.pull_request_number}: ${provenance.pull_request_title}`;
-    const runLink = document.createElement("a");
-    runLink.href = provenance.benchmark_run_url;
-    runLink.textContent = "Actions run";
     const provenanceNode = document.getElementById("report-provenance");
-    provenanceNode.append("Release ", provenance.release_tag, " · source ", provenanceLink, " · ", runLink,
-      ` · candidate ${provenance.candidate_revision.slice(0, 12)} · base ${provenance.baseline_revision.slice(0, 12)}`);
+    provenanceNode.textContent = `Release ${provenance.release_tag} · candidate ${provenance.candidate_revision}`
+      + ` · baseline ${provenance.baseline_revision}`;
 
     const metricLabels = [
       ["completed_throughput_qps", "Throughput (queries/s)", 2],
@@ -80,7 +74,7 @@ This release page shows results from the most recent merged pull request include
         delta === null ? "n/a" : `${format(delta, 1)}%`];
     }));
     document.getElementById("postgres-report").replaceChildren(
-      makeTable(["Mode", "Measure", "Base", "Pull request", "Change"], postgresRows),
+      makeTable(["Mode", "Measure", "Baseline", "Candidate", "Change"], postgresRows),
     );
     document.getElementById("language-metadata").textContent =
       `Multilingual transforms · JMH ${language.environment.jmh_version} · Java ${language.environment.java_version} · `
@@ -106,7 +100,7 @@ This release page shows results from the most recent merged pull request include
     }
     status.textContent = "Reports loaded. Timing is informational and depends on the recorded runner and workload.";
   }).catch((error) => {
-    status.textContent = `${error.message}. The release may not contain a merged pull request with an available benchmark artifact.`;
+    status.textContent = `${error.message}. A report may not be available for this documentation release.`;
   });
 })();
 </script>

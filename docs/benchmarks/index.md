@@ -1,27 +1,16 @@
 # Benchmark method and interpretation
 
-EFS reports two kinds of performance measurements. PostgreSQL load runs compare the full Java and PostgreSQL search path with a plaintext test control. JMH runs measure the cost of individual language transforms. Both use synthetic data. Neither provides a production service-level guarantee.
+Published EFS reports contain two kinds of performance measurements. PostgreSQL load measurements compare the full Java and PostgreSQL search path with a plaintext control. Java Microbenchmark Harness (JMH) measurements show the cost of individual language transforms. Both use synthetic data; neither predicts production service performance.
 
 ## PostgreSQL load benchmark
 
-The CI and publication profile runs a synthetic fixture against the disposable PostgreSQL service:
+The full-path comparison measures `EFS_FULL`, which encrypts payloads and stores keyed n-gram postings, alongside `PLAINTEXT_CONTROL`, which stores generated plaintext and raw n-grams. The plaintext mode exists only as a performance reference; it is not an alternative security design. Both modes use synthetic records and labeled queries.
 
-```sh
-docker compose -f compose.test.yaml up --detach --wait
-./gradlew --no-daemon :postgres-adapter:postgresLoadBenchmark \
-  --args='--records=600 --candidate-limit=100 --concurrency=4 \
-  --duration-seconds=30 --warmup-seconds=5 --no-match-percent=10 \
-  --request-timeout-ms=30000'
-docker compose -f compose.test.yaml down --volumes --remove-orphans
-```
+The published profile uses 600 generated records, a candidate limit of 100, four concurrent clients, a five-second warmup, and a 30-second measurement period. Ten percent of its queries are designed to return no matches. These choices make reports comparable to one another; they are not a workload recommendation.
 
-For a fast smoke run, reduce the records to 60, concurrency to 2, and measurement and warmup to one second. A smoke run checks that the harness works; its timing is not comparable with the longer profile.
+The report includes warm p50/p95/p99 latency, completed queries per second, failures and timeouts, indexing throughput, correctness, candidate-limit saturation, JVM and PostgreSQL context, and relation sizes. It identifies the measured revisions and workload. Different machines, database settings, and system load can change the timing.
 
-`EFS_FULL` encrypts payloads and stores keyed n-gram postings. `PLAINTEXT_CONTROL` stores generated plaintext and raw n-grams in the disposable benchmark database. It exists only to provide a performance comparison; it is not an alternative security design. The benchmark uses generated data and checks each mode's labeled matching behavior before reporting results.
-
-The report includes warm p50/p95/p99 latency, completed queries per second, failures and timeouts, indexing throughput, correctness, candidate-limit saturation, JVM and PostgreSQL context, and relation sizes. It reports the measured revision and workload. Different local machines and runner load can change the timing.
-
-Published output contains aggregate measurements, synthetic-workload settings, and runtime metadata. It must not contain customer values, query text, keys, or protected tokens. Review any change to the report schema for sensitive data before publishing it.
+Published reports contain aggregate measurements, synthetic-workload settings, and runtime metadata. They do not describe customer workloads and should never contain customer values, query text, keys, or protected tokens.
 
 ## Multilingual JMH profile
 
@@ -33,6 +22,6 @@ JMH measures provider transformation cost on small synthetic text examples. Thro
 - Final precision and recall describe accepted results after the configured scorer and threshold.
 - Candidate-limit saturation shows how often retrieval reached its cap. A saturated result may have omitted matches.
 - Storage sizes depend on the synthetic corpus and PostgreSQL configuration. Logical token bytes and relation sizes are different measures.
-- Timing deltas are informational. No owner-approved throughput, latency, encryption-overhead, or capacity threshold exists.
+- Timing deltas are informational. No throughput, latency, encryption-overhead, or capacity threshold has been established for production use.
 
-Read performance together with matching accuracy and candidate volume. High final precision on one fixture does not make low candidate precision or frequent candidate-limit saturation harmless. The [latest published reports](latest.md) include the measured revisions and runtime settings. For the full fixture description and command options, see [BENCHMARKING.md](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/blob/main/BENCHMARKING.md).
+Read performance together with matching accuracy and candidate volume. High final precision on one fixture does not make low candidate precision or frequent candidate-limit saturation harmless. The [latest published reports](latest.md) include the measured revisions and runtime settings. Use the results to frame an evaluation with representative, approved data; do not treat them as a capacity plan or service-level commitment.

@@ -1,6 +1,6 @@
 # First search
 
-This quickstart shows the service calls used by the PostgreSQL integration tests. It assumes the database is running and the application has already configured a JDBC `DataSource`.
+This example shows the core service calls in an application that has configured a JDBC `DataSource`, provided a managed root key, and applied the PostgreSQL schema through its migration process.
 
 ## Create the service
 
@@ -15,7 +15,6 @@ MasterKeyProvider masterKeys = keyId -> localOnlyRootKey;
 ScopedKeyDeriver keyDeriver = new ScopedKeyDeriver(masterKeys);
 PostgresTokenIndexRepository repository =
     new PostgresTokenIndexRepository(dataSource);
-repository.initializeSchema(); // Development/test convenience; use migrations in production.
 
 EncryptedFuzzySearchService search = new EncryptedFuzzySearchService(
     keyDeriver,
@@ -77,7 +76,7 @@ try {
 }
 ```
 
-Known aliases can be supplied for a single search, but they are disabled by the production default policy and remain outside the accepted production allowlist. Enabling them requires an explicit policy decision and a leakage review. Alias text is transient query input; it is not stored as a separate alias index:
+Known aliases can be supplied for a single search, but the default policy disables them. They are not recommended for production without a separate review of leakage and accuracy. Alias text is transient query input; it is not stored as a separate alias index:
 
 ```java
 SearchAlias knownAlias = new SearchAlias("Robert", "approved-source", "v1");
@@ -87,4 +86,4 @@ SearchRequest aliasRequest = SearchRequest.exact(
 // This request is rejected unless the service's SearchPolicy explicitly allows aliases.
 ```
 
-These calls match the service and PostgreSQL integration tests in the repository. The functional suite starts from a clean schema, writes encrypted records and tokens, and checks positive, no-match, and cross-scope behavior.
+Apply schema changes through the application's normal database migration process. EFS does not manage schema migrations or decide whether a caller may read a tenant's records.

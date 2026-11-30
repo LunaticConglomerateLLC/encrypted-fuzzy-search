@@ -8,7 +8,7 @@ EFS separates candidate retrieval from final matching. A protected index selects
 
 ## Bounded fuzzy
 
-`SearchRequest.boundedFuzzy(..., maximumEditDistance, ...)` asks for candidates within a stated edit distance. The planner accepts only a configured strategy that proves that bound. The deletion-neighborhood strategy implements bounded candidate generation, but it is outside the owner-accepted production allowlist. It must not be described as enabled by default or enabled in production without a separate leakage decision.
+`SearchRequest.boundedFuzzy(..., maximumEditDistance, ...)` asks for candidates within a stated edit distance. The planner accepts only a configured strategy that proves that bound. The deletion-neighborhood strategy implements bounded candidate generation, but it is not part of the default production policy. Enabling it requires a separate review of its leakage and accuracy for the application.
 
 ## Approximate
 
