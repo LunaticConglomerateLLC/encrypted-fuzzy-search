@@ -19,7 +19,6 @@ PERFORMANCE_FILES = {
     "compose.test.yaml",
     "gradle.properties",
     "settings.gradle.kts",
-    "build.gradle.kts",
     "gradle/libs.versions.toml",
     ".github/workflows/benchmark-pr.yml",
 }
