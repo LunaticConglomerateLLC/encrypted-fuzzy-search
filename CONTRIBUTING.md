@@ -23,6 +23,14 @@ docs: clarify index leakage
 
 Release-please will use these commits to propose version and changelog updates. Do not edit generated release notes or version files by hand unless the release workflow specifically requires it.
 
+### Maven Central publication
+
+The release workflow stages signed artifacts in the Central Portal after Release Please creates a `v*` tag. A maintainer must review the deployment validation and publish it in the Central Portal; staging does not make the artifacts public. The workflow checks that the tag points to `main` and matches the Gradle version before uploading.
+
+The repository uses the verified `com.wealunatic` namespace. Configure a `maven-central-staging` GitHub Environment and store these values there as Actions secrets: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_IN_MEMORY_KEY`, `SIGNING_IN_MEMORY_KEY_ID`, and `SIGNING_IN_MEMORY_KEY_PASSWORD`. The signing key's public half must be available on a public key server. Keep the Central token and private signing key out of the repository, build files, and logs. Environment reviewers can be required before the release job receives these secrets.
+
+The staging workflow runs with the release tag as its ref. After it succeeds, review the deployment's coordinates, POM metadata, signatures, and validation in the Central Portal before selecting Publish. Maven Central versions are immutable, so confirm the version and artifacts before publishing. The JMH benchmark module is not published.
+
 CI runs `./gradlew clean check` on JDK 21 and 25. `check` includes formatting, compiler static warnings, tests, and a per-module 90% JaCoCo line-coverage gate for modules with production sources. Coverage reports are generated under each module's `build/reports/jacoco/test/` directory. New or updated dependencies are reviewed for vulnerabilities and allowed licenses; the scheduled dependency audit also generates a CycloneDX SBOM.
 
 ### Release process
