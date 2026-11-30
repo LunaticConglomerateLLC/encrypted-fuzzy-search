@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/compare/v4.0.0...v4.1.0) (2026-11-30)
+
+
+### Features
+
+* **docs:** deploy site on Cloudflare Workers ([#23](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/issues/23)) ([d712256](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/commit/d712256c83de51bcd7036366103a685aed6c8602))
+
 ## [4.0.0](https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search/compare/v3.1.0...v4.0.0) (2026-11-04)
 
 
