@@ -1,5 +1,7 @@
 # Encrypted Fuzzy Search
 
+> **Status: unvalidated development baseline.** This repository is being rebuilt towards the first official release, v1.0.0. Earlier v0.x-v4.x numbers were internal experiments and are not releases. Code imported from those experiments has not been validated and must not be used in production. Statements below about releases and supported profiles describe the earlier experiments and will be replaced when the documentation is rebuilt.
+
 Encrypted Fuzzy Search (EFS) is a Java-first library for applications that need to search fields stored as ciphertext. It creates keyed search tokens so a database can find candidate records without storing plaintext search values or raw character grams. The application decrypts and checks those candidates before returning matches.
 
 EFS is an early-stage project, and its APIs may change. Its first cryptographic foundation release was v0.1.0; later work has added protected fuzzy search, PostgreSQL integration, multilingual experiments, and performance reporting. See [ARCHITECTURE.md](ARCHITECTURE.md) for supported profiles, limits, leakage, and reindexing requirements.
