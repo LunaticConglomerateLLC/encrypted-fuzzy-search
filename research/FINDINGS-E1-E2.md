@@ -13,7 +13,7 @@ one random edit (k=1), 200 with two random edits (k=2), 50 random strings. Groun
 `levenshtein-codepoint-v1` scan. All systems finish with the same scorer.
 Single-threaded client, no pooling; PostgreSQL index builds use `synchronous_commit=off`
 (build time only). The 100,000-record given-name run spanned an unattended period of the machine.
-Raw results: `evidence/`. 1,000,000 records are not yet measured.
+Raw results and an index of valid files: `evidence/`. 1,000,000 records are measured only for synthetic full names (see below); the real name lists do not contain that many distinct values.
 
 ## E1: latency and recall at 100,000 records (surnames; given names are similar)
 
@@ -61,8 +61,72 @@ All seven tests in `E2CorrectnessTest` pass.
 6. The candidate limit is a rank limit: true matches ranked below the limit are dropped and the outcome reports
    `candidateLimitExceeded`.
 
-Across every EFS run, each query that missed a true match also had the cap or no-guarantee flag set; no
-unflagged misses were observed (`finalMissQueriesNotFlagged` = 0 in the evidence files).
+Correction (earlier revision of this file): it stated that no unflagged misses were observed. That statement came
+from a counter that was never incremented and is withdrawn. After the fix (`silentMissQueries`, a miss without an
+incompleteness signal; `missQueriesNotCapFlagged`, a miss with the cap flag unset), the 100,000-record reruns show:
+
+- EFS n-gram retrieval never claims completeness, so none of its misses is silent. Its misses that the cap does not
+  explain are the short-string zero-token cases (0–3 queries per run).
+- EFS deletion retrieval claims completeness only while the cap is not hit; every miss coincided with the cap flag.
+- Lucene misses are silent. With default `maxExpansions` 50 and k=2, 42 of 200 surname queries and 69 of 200
+  given-name queries lost true matches with no signal (recall 0.877 and 0.786). `maxExpansions` 1024 still lost
+  3 of 200 given-name queries at k=2.
+
+## E1 addendum: in-process placement and 1,000,000 records
+
+The honest 100,000-record rerun added in-process variants of the same retrieval algorithms (`*-mem`: the shipped
+`EncryptedFuzzySearchService` over a heap-resident token repository). Median k=1 latency at 100,000 surnames:
+
+| System | placement | p50 (ms) |
+|---|---|---|
+| Deletion r=1, tokens in PostgreSQL | persistent | 5–8 |
+| Deletion r=1, tokens in heap | in-process | 0.03 |
+| Deletion r=2, tokens in PostgreSQL | persistent | 11–15 |
+| Deletion r=2, tokens in heap | in-process | 0.25–0.56 |
+| N-gram 2+3, tokens in PostgreSQL | persistent | 39–59 |
+| N-gram 2+3, tokens in heap | in-process | 5–9 |
+
+Index placement alone changes latency by one to three orders of magnitude for identical tokens. Retrieval
+recall and the completeness flags are identical between placements.
+
+One million records. The real lists hold 162,253 distinct surnames and about 100,000 distinct given names, so the
+1,000,000-record run uses synthetic full names ("given surname", drawn independently with observed
+frequency weights, 1,000,000 distinct values). Independence is an explicit simplification. Seed 20261019,
+100 queries per k, in-process systems only; 24 GB heap; same machine as above. Persistent n-gram and deletion r=2
+builds were not run (PostgreSQL build is about three hours per index at this scale).
+
+| System | what the query path touches | p50 / p95 (ms), k=1 | k=1 / k=2 recall | 12-thread throughput (q/s, k=1) | build | retained heap after build |
+|---|---|---|---|---|---|---|
+| Decrypt-and-scan, 12 threads | ciphertext per query | 258 / 359 | 1.000 / 1.000 | 3.0 | 1.7 s | 98 MB (45 MB ciphertext) |
+| Decrypt-and-scan, 1 thread | ciphertext per query | 1,561 / 1,760 | 1.000 / 1.000 | 3.8 | 1.6 s | 97 MB |
+| Lucene fuzzy, maxExpansions 50 | plaintext heap index | 3.7 / 4.8 | 1.000 / 1.000 | 1,428 | 1.2 s | 15 MB |
+| Lucene fuzzy, maxExpansions 1024 | plaintext heap index | 3.7 / 4.8 | 1.000 / 1.000 | 1,372 | 0.9 s | 14 MB |
+| Deletion r=1, EFS tokens in heap | keyed tokens + ciphertext | 0.13 / 0.51 | 1.000 / n/a | 158,835 | 22 s | 3,412 MB |
+| N-gram 2+3, EFS tokens in heap, cap 100 | keyed tokens + ciphertext | 239 / 342 | 1.000 / 0.964 | 18.8 | 21 s | 3,940 MB |
+| N-gram 2+3, cap 1000 | same index | 257 / 371 | 1.000 / 0.980 | not measured | same | same |
+
+Scaling of p50 (k=1) from 100,000 to 1,000,000 synthetic full names: decrypt-and-scan (12 threads) 22 to 258 ms,
+Lucene 0.8 to 3.7 ms, deletion r=1 0.05 to 0.13 ms, n-gram cap 100 18 to 239 ms.
+
+Update cost (200 inserts then 200 removals, one at a time, 1,000,000-record index): Lucene insert p50 0.54 ms
+(p95 2.5 ms, includes near-real-time reader refresh), remove 0.14 ms; EFS deletion tokens insert 0.06 ms,
+remove 0.02 ms; EFS n-gram insert 0.02 ms, remove 7.6 ms (p95 10 ms; the harness repository removes from posting
+lists linearly, so this is a harness cost, not a library measurement); decrypt-and-scan insert 0.003 ms.
+
+Reading these numbers:
+
+- All 1,000,000-record numbers above are warm, in-process, with the ciphertext or the index already in the heap.
+  Only the decrypt-and-scan rows are ciphertext-to-result. The scan costs 258 ms at 12 threads and nothing at rest.
+- The n-gram index at 1,000,000 records is no faster than the decrypt scan (239 ms versus 258 ms) because overlap
+  ranking still touches nearly every record; the cap bounds the result, not the work.
+- Lucene confirms an in-process index can answer in single-digit milliseconds, but it holds plaintext terms in the
+  heap and offers no protection at rest or in memory. Its completeness limits (silent loss at low
+  `maxExpansions`, terms of length 1–2) are documented above.
+- Deletion r=1 is fast and complete at 1,000,000 full names, but its heap index is 3.4 GB (about 3.4 KB per
+  record) in this unoptimized representation, and its leakage has not been evaluated (E3/E4 not started).
+- Full names are long, so the n-gram failure modes found for short surnames (zero shared tokens, small
+  count-filter domain) mostly disappear: at 100,000 full names the count-filter variant had recall 1.000 at k=1
+  with about 6 candidates on average. The result does not transfer to short single-token fields.
 
 ### Defects and design findings
 
@@ -82,6 +146,11 @@ unflagged misses were observed (`finalMissQueriesNotFlagged` = 0 in the evidence
   index values unless the application folds case first. This workspace folds case before indexing.
 - D5. `EncryptedFuzzySearchService` and `TokenIndexRepository` expose `java.sql.SQLException` and token types,
   so the placement abstraction does not yet exist (architecture finding, not a correctness defect).
+- D6. The `EncryptedFuzzySearchService` constructor eagerly creates an ICU4J transliteration provider, and
+  `language-core` is an `api` dependency of `search-core`. A consumer of exact or n-gram search therefore pulls in
+  ICU4J. This conflicts with the goal of an optional multilingual module.
+- D7. Lucene baselines can lose matches silently (see the correction above). Any comparison or recommendation that
+  uses Lucene must state `maxExpansions` and the transposition setting.
 
 ## Reproduce
 
@@ -90,4 +159,8 @@ cd research
 ../gradlew test                       # E2 tests
 build/install/efs-research/bin/efs-research e2pop surnames 20261019
 ./run-e1.sh                           # E1; needs docker compose -f ../compose.test.yaml up -d --wait
+# in-process systems and the synthetic full-name datasets (no database needed)
+JAVA_OPTS="-Xmx24g" EFS_THROUGHPUT_SECONDS=10 EFS_UPDATE_OPS=200 \
+  build/install/efs-research/bin/efs-research e1 fullnames 1000000 20261019 100 \
+  decrypt-par,decrypt-1t,lucene-50,lucene-1024,del1-mem,ngram-mem
 ```

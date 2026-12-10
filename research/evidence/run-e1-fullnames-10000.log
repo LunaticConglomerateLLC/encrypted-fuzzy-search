@@ -1,0 +1,24 @@
+decrypt-par n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=2.51 p95=4.08 p99=4.36 ms
+decrypt-par n=10000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=2.79 p95=4.34 p99=5.12 ms
+decrypt-par n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.0 p50=2.32 p95=3.25 p99=3.34 ms
+decrypt-1t n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=15.38 p95=20.96 p99=33.92 ms
+decrypt-1t n=10000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=15.12 p95=17.58 p99=18.09 ms
+decrypt-1t n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.0 p50=12.92 p95=14.20 p99=14.37 ms
+lucene-50 n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=0.41 p95=0.98 p99=1.19 ms
+lucene-50 n=10000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=1.89 p95=4.36 p99=9.22 ms
+lucene-50 n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.0 p50=0.11 p95=0.17 p99=0.39 ms
+lucene-1024 n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=0.14 p95=0.21 p99=0.45 ms
+lucene-1024 n=10000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=1.16 p95=1.90 p99=2.34 ms
+lucene-1024 n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.0 p50=0.07 p95=0.10 p99=0.14 ms
+del1-mem n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=0.05 p95=0.09 p99=0.11 ms
+del1-mem n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.0 p50=0.02 p95=0.03 p99=0.04 ms
+ngram-mem n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=100.0 p50=1.82 p95=2.63 p99=3.11 ms
+ngram-mem n=10000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=100.0 p50=1.73 p95=2.49 p99=2.92 ms
+ngram-mem n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=19 meanCand=89.6 p50=0.45 p95=0.82 p99=0.87 ms
+ngram-mem n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=1000.0 p50=5.36 p95=6.70 p99=7.50 ms
+ngram-mem n=10000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=1000.0 p50=5.16 p95=6.51 p99=7.32 ms
+ngram-mem n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=10 meanCand=583.2 p50=2.40 p95=4.00 p99=4.20 ms
+cf2-mem n=10000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.2 p50=2.24 p95=3.49 p99=4.08 ms
+cf2-mem n=10000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=1 meanCand=24.9 p50=1.88 p95=3.26 p99=4.38 ms
+cf2-mem n=10000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=1 meanCand=62.8 p50=0.39 p95=1.11 p99=3.46 ms
+wrote results/E1-fullnames-10000-1796900010599.json

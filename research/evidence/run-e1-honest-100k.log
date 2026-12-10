@@ -1,0 +1,52 @@
+decrypt-par n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=4.1 p50=20.64 p95=28.50 p99=49.53 ms
+decrypt-par n=100000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=45.7 p50=21.06 p95=28.36 p99=33.89 ms
+decrypt-par n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.2 p50=20.72 p95=27.49 p99=30.22 ms
+Dec 10, 2026 10:34:03 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+lucene-50 n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=4.1 p50=0.68 p95=1.58 p99=2.09 ms
+lucene-50 n=100000 edit2 k=2: candRecall=0.8770 finalRecall=0.8770 finalMissQ=42 silentMiss=42 notCapFlagged=42 limitExc=0 meanCand=16.2 p50=1.52 p95=2.51 p99=3.25 ms
+lucene-50 n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.2 p50=0.16 p95=0.45 p99=0.51 ms
+lucene-1024 n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=4.1 p50=0.40 p95=0.54 p99=0.63 ms
+lucene-1024 n=100000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=45.7 p50=1.22 p95=2.52 p99=3.38 ms
+lucene-1024 n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.2 p50=0.13 p95=0.40 p99=1.18 ms
+ngram-mem n=100000 edit1 k=1: candRecall=0.8234 finalRecall=0.8234 finalMissQ=57 silentMiss=0 notCapFlagged=1 limitExc=199 meanCand=99.6 p50=5.88 p95=12.75 p99=16.31 ms
+ngram-mem n=100000 edit2 k=2: candRecall=0.6116 finalRecall=0.6116 finalMissQ=111 silentMiss=0 notCapFlagged=1 limitExc=199 meanCand=99.5 p50=5.01 p95=13.31 p99=25.59 ms
+ngram-mem n=100000 random k=1: candRecall=0.6111 finalRecall=0.6111 finalMissQ=2 silentMiss=0 notCapFlagged=0 limitExc=49 meanCand=98.2 p50=1.98 p95=10.50 p99=99.80 ms
+ngram-mem n=100000 edit1 k=1: candRecall=0.9407 finalRecall=0.9407 finalMissQ=31 silentMiss=0 notCapFlagged=2 limitExc=198 meanCand=993.9 p50=9.25 p95=15.78 p99=19.07 ms
+ngram-mem n=100000 edit2 k=2: candRecall=0.7919 finalRecall=0.7919 finalMissQ=76 silentMiss=0 notCapFlagged=2 limitExc=198 meanCand=992.8 p50=9.69 p95=20.15 p99=26.31 ms
+ngram-mem n=100000 random k=1: candRecall=0.7778 finalRecall=0.7778 finalMissQ=1 silentMiss=0 notCapFlagged=0 limitExc=37 meanCand=854.9 p50=5.27 p95=9.95 p99=21.09 ms
+cf2-mem n=100000 edit1 k=1: candRecall=0.9306 finalRecall=0.9306 finalMissQ=32 silentMiss=0 notCapFlagged=0 limitExc=37 meanCand=244.8 p50=10.17 p95=18.93 p99=24.32 ms
+cf2-mem n=100000 edit2 k=2: candRecall=0.6876 finalRecall=0.6876 finalMissQ=78 silentMiss=0 notCapFlagged=0 limitExc=110 meanCand=354.5 p50=10.10 p95=21.83 p99=28.51 ms
+cf2-mem n=100000 random k=1: candRecall=0.7778 finalRecall=0.7778 finalMissQ=1 silentMiss=0 notCapFlagged=0 limitExc=4 meanCand=128.3 p50=2.63 p95=7.19 p99=9.11 ms
+del1-mem n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=4.1 p50=0.02 p95=0.14 p99=0.18 ms
+del1-mem n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.2 p50=0.01 p95=0.03 p99=0.05 ms
+del2-mem n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=8 meanCand=4.1 p50=0.25 p95=2.82 p99=3.28 ms
+del2-mem n=100000 edit2 k=2: candRecall=0.9983 finalRecall=0.9983 finalMissQ=2 silentMiss=0 notCapFlagged=0 limitExc=2 meanCand=44.8 p50=0.10 p95=2.23 p99=3.32 ms
+del2-mem n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.2 p50=0.05 p95=1.02 p99=2.04 ms
+wrote results/E1-surnames-100000-1796898864344.json
+decrypt-par n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=7.3 p50=21.24 p95=25.59 p99=27.35 ms
+decrypt-par n=100000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=97.8 p50=21.39 p95=27.30 p99=34.55 ms
+decrypt-par n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.3 p50=21.03 p95=29.54 p99=33.74 ms
+Dec 10, 2026 10:34:40 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+lucene-50 n=100000 edit1 k=1: candRecall=0.9972 finalRecall=0.9972 finalMissQ=2 silentMiss=2 notCapFlagged=2 limitExc=0 meanCand=7.0 p50=0.83 p95=2.17 p99=2.61 ms
+lucene-50 n=100000 edit2 k=2: candRecall=0.7859 finalRecall=0.7859 finalMissQ=69 silentMiss=69 notCapFlagged=69 limitExc=0 meanCand=24.0 p50=1.83 p95=3.68 p99=6.97 ms
+lucene-50 n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.3 p50=0.20 p95=0.58 p99=1.11 ms
+lucene-1024 n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=7.3 p50=0.49 p95=0.79 p99=1.11 ms
+lucene-1024 n=100000 edit2 k=2: candRecall=0.9979 finalRecall=0.9979 finalMissQ=3 silentMiss=3 notCapFlagged=3 limitExc=0 meanCand=95.2 p50=1.33 p95=3.22 p99=4.92 ms
+lucene-1024 n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.3 p50=0.15 p95=0.37 p99=0.48 ms
+ngram-mem n=100000 edit1 k=1: candRecall=0.8186 finalRecall=0.8186 finalMissQ=65 silentMiss=0 notCapFlagged=0 limitExc=200 meanCand=100.0 p50=6.05 p95=11.33 p99=13.10 ms
+ngram-mem n=100000 edit2 k=2: candRecall=0.5015 finalRecall=0.5015 finalMissQ=141 silentMiss=0 notCapFlagged=1 limitExc=199 meanCand=99.7 p50=5.50 p95=11.66 p99=16.27 ms
+ngram-mem n=100000 random k=1: candRecall=0.4400 finalRecall=0.4400 finalMissQ=3 silentMiss=0 notCapFlagged=0 limitExc=47 meanCand=98.1 p50=1.05 p95=4.33 p99=5.52 ms
+ngram-mem n=100000 edit1 k=1: candRecall=0.9206 finalRecall=0.9206 finalMissQ=39 silentMiss=0 notCapFlagged=0 limitExc=200 meanCand=1000.0 p50=8.87 p95=13.53 p99=15.53 ms
+ngram-mem n=100000 edit2 k=2: candRecall=0.7292 finalRecall=0.7292 finalMissQ=108 silentMiss=0 notCapFlagged=3 limitExc=197 meanCand=990.5 p50=8.05 p95=13.98 p99=14.71 ms
+ngram-mem n=100000 random k=1: candRecall=0.9200 finalRecall=0.9200 finalMissQ=1 silentMiss=0 notCapFlagged=0 limitExc=34 meanCand=784.8 p50=3.68 p95=7.07 p99=7.28 ms
+cf2-mem n=100000 edit1 k=1: candRecall=0.9136 finalRecall=0.9136 finalMissQ=41 silentMiss=0 notCapFlagged=0 limitExc=48 meanCand=283.7 p50=11.65 p95=20.94 p99=23.38 ms
+cf2-mem n=100000 edit2 k=2: candRecall=0.6237 finalRecall=0.6237 finalMissQ=109 silentMiss=0 notCapFlagged=0 limitExc=134 meanCand=432.3 p50=9.86 p95=19.95 p99=24.79 ms
+cf2-mem n=100000 random k=1: candRecall=0.9200 finalRecall=0.9200 finalMissQ=1 silentMiss=0 notCapFlagged=0 limitExc=2 meanCand=97.6 p50=1.67 p95=9.42 p99=10.25 ms
+del1-mem n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=7.3 p50=0.03 p95=0.23 p99=0.37 ms
+del1-mem n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.3 p50=0.01 p95=0.05 p99=0.09 ms
+del2-mem n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=31 meanCand=7.3 p50=0.56 p95=3.29 p99=3.55 ms
+del2-mem n=100000 edit2 k=2: candRecall=0.9711 finalRecall=0.9711 finalMissQ=20 silentMiss=0 notCapFlagged=0 limitExc=20 meanCand=76.6 p50=0.26 p95=3.21 p99=3.44 ms
+del2-mem n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.3 p50=0.04 p95=0.73 p99=19.68 ms
+wrote results/E1-given-100000-1796898900846.json
