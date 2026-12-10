@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+**/build/
+**/bin/
+.idea/
+.vscode/
+.DS_Store
+site/
+
+# Research workspace downloads and run output (never commit datasets or raw results)
+research/data/
+research/results/
