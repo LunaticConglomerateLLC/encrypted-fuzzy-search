@@ -36,6 +36,8 @@ public final class LuceneSystem implements SearchSystem {
   private DirectoryReader reader;
   private IndexSearcher searcher;
   private List<String> values;
+  private IndexWriter writer;
+  private final java.util.Map<Integer, String> extra = new java.util.HashMap<>();
 
   public LuceneSystem(int maxExpansions, Rewrite rewrite) {
     this.maxExpansions = maxExpansions;
@@ -51,16 +53,53 @@ public final class LuceneSystem implements SearchSystem {
   public void build(List<String> values) throws IOException {
     this.values = values;
     directory = new ByteBuffersDirectory();
-    try (IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig())) {
-      for (int i = 0; i < values.size(); i++) {
-        Document doc = new Document();
-        doc.add(new StringField("name", values.get(i), Field.Store.NO));
-        doc.add(new StoredField("id", i));
-        writer.addDocument(doc);
-      }
+    writer = new IndexWriter(directory, new IndexWriterConfig());
+    for (int i = 0; i < values.size(); i++) {
+      writer.addDocument(document(i, values.get(i)));
     }
-    reader = DirectoryReader.open(directory);
+    writer.commit();
+    reader = DirectoryReader.open(writer);
     searcher = new IndexSearcher(reader);
+  }
+
+  private static Document document(int id, String value) {
+    Document doc = new Document();
+    doc.add(new StringField("name", value, Field.Store.NO));
+    doc.add(new StoredField("id", id));
+    return doc;
+  }
+
+  @Override
+  public String placement() {
+    return "plaintext-heap-index(in-process, no confidentiality at rest in memory)";
+  }
+
+  /** Add plus near-real-time reader refresh, so the record is searchable when this returns. */
+  @Override
+  public void insert(int id, String value) throws IOException {
+    extra.put(id, value);
+    writer.addDocument(document(id, value));
+    refresh();
+  }
+
+  @Override
+  public void remove(int id, String value) throws IOException {
+    extra.remove(id);
+    writer.deleteDocuments(new Term("name", value));
+    refresh();
+  }
+
+  private void refresh() throws IOException {
+    DirectoryReader fresh = DirectoryReader.openIfChanged(reader, writer);
+    if (fresh != null) {
+      reader.close();
+      reader = fresh;
+      searcher = new IndexSearcher(reader);
+    }
+  }
+
+  private String valueOf(int id) {
+    return id < values.size() ? values.get(id) : extra.get(id);
   }
 
   @Override
@@ -76,24 +115,27 @@ public final class LuceneSystem implements SearchSystem {
                 false,
                 MultiTermQuery.CONSTANT_SCORE_REWRITE)
             : new FuzzyQuery(new Term("name", text), maxEdits, 0, maxExpansions, false);
-    TopDocs top = searcher.search(query, values.size());
+    TopDocs top = searcher.search(query, Math.max(1, reader.maxDoc()));
     StoredFields stored = reader.storedFields();
     Set<Integer> candidates = new TreeSet<>();
     Set<Integer> matches = new TreeSet<>();
     for (ScoreDoc hit : top.scoreDocs) {
       int id = stored.document(hit.doc).getField("id").numericValue().intValue();
       candidates.add(id);
-      if (SCORER.distance(text, values.get(id)) <= k) {
+      if (SCORER.distance(text, valueOf(id)) <= k) {
         matches.add(id);
       }
     }
-    return new QueryResult(candidates, matches, false, candidates.size());
+    return new QueryResult(candidates, matches, false, true, candidates.size());
   }
 
   @Override
   public void close() throws IOException {
     if (reader != null) {
       reader.close();
+    }
+    if (writer != null) {
+      writer.close();
     }
     if (directory != null) {
       directory.close();

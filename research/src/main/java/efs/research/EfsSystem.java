@@ -143,13 +143,37 @@ public final class EfsSystem implements SearchSystem {
     boolean incomplete =
         outcome.candidateLimitExceeded()
             || (repository instanceof CountFilterTokenIndex filter && filter.noGuarantee());
-    return new QueryResult(candidates, matches, incomplete, outcome.candidatesVerified());
+    boolean claimed =
+        repository instanceof CountFilterTokenIndex
+            ? !incomplete
+            : outcome.candidateRetrievalComplete();
+    return new QueryResult(candidates, matches, incomplete, claimed, outcome.candidatesVerified());
   }
 
   private static int levenshtein(String a, String b) {
     return new io.github.lunaticconglomeratellc.encryptedfuzzysearch.search
             .CodePointLevenshteinScorer()
         .distance(a, b);
+  }
+
+  @Override
+  public String placement() {
+    return repository
+            instanceof
+            io.github.lunaticconglomeratellc.encryptedfuzzysearch.postgres
+                .PostgresTokenIndexRepository
+        ? "persistent-keyed-token-index+ciphertext(postgresql)"
+        : "keyed-token-heap-index+ciphertext(in-process)";
+  }
+
+  @Override
+  public void insert(int recordId, String value) throws Exception {
+    service.indexValue(tenant, FIELD, "r" + recordId, KEY_ID, value);
+  }
+
+  @Override
+  public void remove(int recordId, String value) throws Exception {
+    service.delete(tenant, FIELD, "r" + recordId);
   }
 
   @Override

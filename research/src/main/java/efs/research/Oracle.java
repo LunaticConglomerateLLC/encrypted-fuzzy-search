@@ -12,12 +12,11 @@ public final class Oracle {
   private Oracle() {}
 
   public static Set<Integer> within(String query, List<String> values, int k) {
-    Set<Integer> result = new TreeSet<>();
-    for (int i = 0; i < values.size(); i++) {
-      if (SCORER.distance(query, values.get(i)) <= k) {
-        result.add(i);
-      }
-    }
-    return result;
+    return new TreeSet<>(
+        java.util.stream.IntStream.range(0, values.size())
+            .parallel()
+            .filter(i -> SCORER.distance(query, values.get(i)) <= k)
+            .boxed()
+            .toList());
   }
 }

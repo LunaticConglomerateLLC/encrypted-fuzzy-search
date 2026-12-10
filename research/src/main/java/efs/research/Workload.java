@@ -20,6 +20,47 @@ public final class Workload {
     return List.copyOf(all.subList(0, Math.min(n, all.size())));
   }
 
+  /**
+   * Synthetic full names "given surname": given and surname drawn independently, weighted by
+   * observed frequency, until {@code n} distinct values exist. The independence is an explicit
+   * simplification; the real joint distribution is unknown to this study.
+   */
+  public static List<String> fullNames(
+      List<Names.Entry> given, List<Names.Entry> surnames, int n, long seed) {
+    long[] givenCumulative = cumulative(given);
+    long[] surnameCumulative = cumulative(surnames);
+    SplittableRandom random = new SplittableRandom(seed);
+    java.util.LinkedHashSet<String> distinct = new java.util.LinkedHashSet<>();
+    long attempts = 0;
+    while (distinct.size() < n) {
+      if (++attempts > 200L * n) {
+        throw new IllegalStateException("cannot draw " + n + " distinct full names");
+      }
+      String first = given.get(draw(givenCumulative, random)).name();
+      String last = surnames.get(draw(surnameCumulative, random)).name();
+      distinct.add(first + " " + last);
+    }
+    List<String> all = new ArrayList<>(distinct);
+    Collections.shuffle(all, new java.util.Random(seed + 7));
+    return List.copyOf(all);
+  }
+
+  private static long[] cumulative(List<Names.Entry> entries) {
+    long[] cumulative = new long[entries.size()];
+    long total = 0;
+    for (int i = 0; i < cumulative.length; i++) {
+      total += Math.max(1, entries.get(i).count());
+      cumulative[i] = total;
+    }
+    return cumulative;
+  }
+
+  private static int draw(long[] cumulative, SplittableRandom random) {
+    long target = random.nextLong(cumulative[cumulative.length - 1]);
+    int index = java.util.Arrays.binarySearch(cumulative, target);
+    return index >= 0 ? index + 1 : -index - 1;
+  }
+
   /** Queries derived from stored values by exactly {@code edits} random Levenshtein edits. */
   public static List<Query> editedQueries(
       List<String> values, int count, int edits, long seed, String kind) {

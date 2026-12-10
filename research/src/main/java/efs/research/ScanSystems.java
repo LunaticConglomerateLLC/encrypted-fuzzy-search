@@ -25,6 +25,7 @@ public final class ScanSystems {
     private SecretKey key;
     private byte[][] ciphertexts;
     private byte[][] aad;
+    private int count;
 
     public DecryptScan(boolean parallel) {
       this.parallel = parallel;
@@ -40,8 +41,9 @@ public final class ScanSystems {
       byte[] raw = new byte[32];
       new SecureRandom().nextBytes(raw);
       key = new SecretKeySpec(raw, "AES");
-      ciphertexts = new byte[values.size()][];
-      aad = new byte[values.size()][];
+      ciphertexts = new byte[values.size() + 4096][];
+      aad = new byte[values.size() + 4096][];
+      count = values.size();
       for (int i = 0; i < values.size(); i++) {
         aad[i] = ("r" + i).getBytes(StandardCharsets.UTF_8);
         ciphertexts[i] =
@@ -50,14 +52,34 @@ public final class ScanSystems {
     }
 
     @Override
+    public String placement() {
+      return "ciphertext-per-query(decrypts every record on every query)";
+    }
+
+    @Override
+    public void insert(int id, String value) throws Exception {
+      aad[id] = ("r" + id).getBytes(StandardCharsets.UTF_8);
+      ciphertexts[id] = cipher.encrypt(key, value.getBytes(StandardCharsets.UTF_8), aad[id]);
+      count = Math.max(count, id + 1);
+    }
+
+    @Override
+    public void remove(int id, String value) {
+      ciphertexts[id] = null;
+    }
+
+    @Override
     public QueryResult query(String text, int k) {
-      IntStream stream = IntStream.range(0, ciphertexts.length);
+      IntStream stream = IntStream.range(0, count);
       if (parallel) {
         stream = stream.parallel();
       }
       Set<Integer> matches = new ConcurrentSkipListSet<>();
       stream.forEach(
           i -> {
+            if (ciphertexts[i] == null) {
+              return;
+            }
             try {
               String value =
                   new String(cipher.decrypt(key, ciphertexts[i], aad[i]), StandardCharsets.UTF_8);
@@ -68,14 +90,16 @@ public final class ScanSystems {
               throw new IllegalStateException(failure);
             }
           });
-      return new QueryResult(matches, matches, false, ciphertexts.length);
+      return new QueryResult(matches, matches, false, true, count);
     }
 
     @Override
     public long footprintBytes() {
       long total = 0;
-      for (byte[] c : ciphertexts) {
-        total += c.length;
+      for (int i = 0; i < count; i++) {
+        if (ciphertexts[i] != null) {
+          total += ciphertexts[i].length;
+        }
       }
       return total;
     }
@@ -103,7 +127,7 @@ public final class ScanSystems {
           matches.add(i);
         }
       }
-      return new QueryResult(matches, matches, false, values.size());
+      return new QueryResult(matches, matches, false, true, values.size());
     }
   }
 }
