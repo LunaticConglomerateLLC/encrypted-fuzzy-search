@@ -23,6 +23,22 @@ public final class E1Runner {
 
   private E1Runner() {}
 
+  /**
+   * Pooled by default. The unpooled {@link PGSimpleDataSource} opens a new TCP connection for every
+   * repository call, which dominates latency for sub-millisecond queries; set EFS_PG_UNPOOLED=1 to
+   * reproduce that earlier configuration.
+   */
+  static javax.sql.DataSource pooled(PGSimpleDataSource plain) {
+    if (System.getenv("EFS_PG_UNPOOLED") != null) {
+      return plain;
+    }
+    com.zaxxer.hikari.HikariConfig config = new com.zaxxer.hikari.HikariConfig();
+    config.setDataSource(plain);
+    config.setMaximumPoolSize(Integer.parseInt(System.getenv().getOrDefault("EFS_PG_POOL", "16")));
+    config.setMinimumIdle(config.getMaximumPoolSize());
+    return new com.zaxxer.hikari.HikariDataSource(config);
+  }
+
   static PGSimpleDataSource dataSource() {
     PGSimpleDataSource ds = new PGSimpleDataSource();
     ds.setUrl(
@@ -35,7 +51,7 @@ public final class E1Runner {
     return ds;
   }
 
-  static SearchSystem create(String name, PGSimpleDataSource ds) {
+  static SearchSystem create(String name, javax.sql.DataSource ds) {
     PostgresTokenIndexRepository pg = new PostgresTokenIndexRepository(ds);
     Runnable truncate =
         () -> {
@@ -149,7 +165,7 @@ public final class E1Runner {
       oracle.put(g.kind(), sets);
     }
 
-    PGSimpleDataSource ds = dataSource();
+    javax.sql.DataSource ds = pooled(dataSource());
     List<String> systemJson = new ArrayList<>();
     for (String systemName : systems) {
       try (SearchSystem system = create(systemName, ds)) {

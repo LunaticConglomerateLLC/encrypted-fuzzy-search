@@ -12,6 +12,7 @@ dependencies {
     implementation("efs:postgres-adapter")
     implementation("org.apache.lucene:lucene-core:10.5.2")
     implementation("org.postgresql:postgresql:42.7.13")
+    implementation("com.zaxxer:HikariCP:7.0.2")
     testImplementation("org.testng:testng:7.12.0")
 }
 

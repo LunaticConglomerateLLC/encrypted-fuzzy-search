@@ -21,6 +21,12 @@ Counters:
 
 ## Persistent (PostgreSQL) runs
 
-PostgreSQL systems (`ngram-pg`, `del1-pg`, `del2-pg`) were run at 10,000 and 100,000 records on the first pass only
-(files without `silentMissQueries`). They were not rerun after the counter fix, and were not run at 1,000,000
-records (index build takes about three hours per index at that scale).
+The first PostgreSQL pass (10,000 and 100,000 records, files without `silentMissQueries`) used unpooled connections.
+Its recall and footprint numbers are valid; its latency, throughput and build-time numbers are not representative
+(see "Measurement audit" in `../FINDINGS-E1-E2.md`).
+
+Pooled reruns (HikariCP, tuned PostgreSQL container, corrected counters):
+
+- `E1-surnames-100000-1796906156924.json`, `E1-given-100000-1796906864883.json`, `E1-fullnames-100000-1796907344436.json`, log `run-e1-pg-pooled-100k.log`
+- `E1-fullnames-1000000-1796909408289.json` (persistent deletion r=1 only), log `run-e1-pg-1m.log`
+- `E1-surnames-20000-1796905280252.json` (pooled) and `E1-surnames-20000-1796905466933.json` (unpooled): the pairing that exposed the connection-setup cost

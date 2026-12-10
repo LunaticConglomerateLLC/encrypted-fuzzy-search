@@ -11,8 +11,9 @@ PostgreSQL JDBC 42.7.13. Seed 20261019. Records are distinct lower-cased names s
 the 2010 Census surname list (162,253 names) and the aggregated SSA given-name list. Queries: 200 with
 one random edit (k=1), 200 with two random edits (k=2), 50 random strings. Ground truth is a brute-force
 `levenshtein-codepoint-v1` scan. All systems finish with the same scorer.
-Single-threaded client, no pooling; PostgreSQL index builds use `synchronous_commit=off`
-(build time only). The 100,000-record given-name run spanned an unattended period of the machine.
+Single-threaded client; PostgreSQL index builds use `synchronous_commit=off` (build time only).
+**The PostgreSQL latencies in the first E1 section and in the in-process comparison table were measured through
+unpooled connections and are superseded by the pooled results in "Measurement audit" below.** The 100,000-record given-name run spanned an unattended period of the machine.
 Raw results and an index of valid files: `evidence/`. 1,000,000 records are measured only for synthetic full names (see below); the real name lists do not contain that many distinct values.
 
 ## E1: latency and recall at 100,000 records (surnames; given names are similar)
@@ -86,14 +87,15 @@ The honest 100,000-record rerun added in-process variants of the same retrieval 
 | N-gram 2+3, tokens in PostgreSQL | persistent | 39–59 |
 | N-gram 2+3, tokens in heap | in-process | 5–9 |
 
-Index placement alone changes latency by one to three orders of magnitude for identical tokens. Retrieval
-recall and the completeness flags are identical between placements.
+**Superseded.** The persistent rows in this table include a new TCP connection for every call (see "Measurement
+audit"). Retrieval recall and the completeness flags are identical between placements; for latency use the pooled
+table below.
 
 One million records. The real lists hold 162,253 distinct surnames and about 100,000 distinct given names, so the
 1,000,000-record run uses synthetic full names ("given surname", drawn independently with observed
 frequency weights, 1,000,000 distinct values). Independence is an explicit simplification. Seed 20261019,
 100 queries per k, in-process systems only; 24 GB heap; same machine as above. Persistent n-gram and deletion r=2
-builds were not run (PostgreSQL build is about three hours per index at this scale).
+builds were not run at this scale (persistent deletion r=1 was run afterwards, see "Measurement audit").
 
 | System | what the query path touches | p50 / p95 (ms), k=1 | k=1 / k=2 recall | 12-thread throughput (q/s, k=1) | build | retained heap after build |
 |---|---|---|---|---|---|---|
@@ -127,6 +129,68 @@ Reading these numbers:
 - Full names are long, so the n-gram failure modes found for short surnames (zero shared tokens, small
   count-filter domain) mostly disappear: at 100,000 full names the count-filter variant had recall 1.000 at k=1
   with about 6 candidates on average. The result does not transfer to short single-token fields.
+
+## Measurement audit: pooled PostgreSQL results (supersede the unpooled PostgreSQL numbers)
+
+`PostgresTokenIndexRepository` obtains a connection from the supplied `DataSource` on every call. The first harness
+passed a non-pooling `PGSimpleDataSource`, so each query and each insert opened a new TCP connection through the
+Docker port forward. On a 20,000-record deletion r=1 index the k=1 median was 6.7 ms unpooled and 1.0 ms pooled
+(HikariCP), and the build took 183 s against 42 s (`evidence/E1-surnames-20000-1796905466933.json`, unpooled;
+`...1796905280252.json`, pooled). All earlier persistent latencies (5–59 ms at 100,000 records) are therefore
+dominated by connection setup and are not representative of a pooled production client. Also, the first PostgreSQL
+container ran with the default `shared_buffers` of 128 MB against 400 MB to 1.2 GB indexes.
+
+Rerun: HikariCP pool of 16, a research PostgreSQL 18 container (`compose.research.yaml`: same digest-pinned image,
+`shared_buffers=2GB`, `effective_cache_size=5GB`), Docker VM 12 CPUs / 8.2 GB, JVM `-Xmx12g`, seed 20261019, 100
+(full names) or 200 queries per group, 12 client threads for throughput, 200 updates. Recall and completeness
+counters are unchanged by pooling. Evidence: `evidence/E1-{surnames,given,fullnames}-100000-*.json`,
+`evidence/run-e1-pg-pooled-100k.log`, `evidence/E1-fullnames-1000000-1796909408289.json`, `evidence/run-e1-pg-1m.log`.
+
+100,000 distinct surnames, persistent PostgreSQL, k=1 unless noted:
+
+| System | p50 / p95 / p99 (ms) | recall k=1 / k=2 | q/s (12 clients) | build | table + index size | insert / remove p50 (ms) |
+|---|---|---|---|---|---|---|
+| N-gram 2+3, cap 100 | 46 / 130 / 146 | 0.823 / 0.612 | 137 | 168 s | 401 MB | 1.7 / 0.29 |
+| N-gram 2+3, cap 1000 | 64 / 143 / 155 | 0.941 / 0.792 | not measured | same index | same | not measured |
+| Deletion r=1 | 0.43 / 0.83 / 1.07 | 1.000 / n/a | 15,178 | 176 s | 389 MB | 1.2 / 0.22 |
+| Deletion r=2 | 2.0 / 13 / 17 (k=1); 1.9 / 15 / 22 (k=2) | 1.000 / 0.998 | 2,803 | 239 s | 1,185 MB | 4.5 / 0.47 |
+
+Given names (100,000): n-gram cap 100 63 ms, recall 0.819 / 0.502; cap 1000 81 ms, 0.921 / 0.729; deletion r=1 0.43 ms,
+1.000; deletion r=2 3.3 ms, 1.000 / 0.971 (20 of 200 k=2 queries hit the 1000-candidate cap, all flagged).
+100,000 synthetic full names: n-gram cap 100 76 ms (recall 1.000 / 0.986), 64 q/s; deletion r=1 0.45 ms, 14,358 q/s.
+
+1,000,000 synthetic full names, persistent deletion r=1 (100 queries per group): p50 / p95 / p99 1.16 / 2.11 / 2.66 ms,
+recall 1.000, no capped queries, 11,982 q/s with 12 clients, build 2,013 s (34 minutes), 6.5 GB token table and
+index plus 0.29 GB ciphertext (7.2 GB total), insert / remove p50 1.5 / 0.25 ms. Persistent n-gram and deletion r=2
+were not run at 1,000,000 records.
+
+What the pooled measurements change:
+
+- Persistent deletion r=1 is not slower than the in-heap variant by orders of magnitude. At 100,000 records it is
+  0.4 ms against 0.03–0.05 ms in heap; at 1,000,000 it is 1.2 ms against 0.13 ms. Both are far below the decrypt scan
+  (258 ms) at 1,000,000. The earlier "placement changes latency by 100–1000x" statement is withdrawn.
+- Persistent n-gram stays slow (tens of milliseconds at 100,000, no better than before) and incomplete. The overlap
+  ranking cost, not connection setup, dominates; this part of the earlier conclusion stands.
+- Storage amplification is large: deletion r=1 needs 7.2 GB at 1,000,000 full names against 45 MB of ciphertext
+  (about 7 KB per record); in heap it is 3.4 GB retained.
+
+Comparability notes (what the tables above do and do not measure):
+
+- Memory columns are retained JVM heap after a forced GC. They exclude the PostgreSQL server's memory, its disk
+  and the operating-system cache, and for Lucene they exclude the plaintext value list the harness keeps for result
+  verification, so the 14–15 MB Lucene figure is a lower bound.
+- Datasets differ across placements: the 1,000,000-record in-process runs and the 1,000,000-record persistent run use
+  synthetic full names; most 100,000-record persistent runs use real surnames and given names. Use only rows with the
+  same dataset and scale for direct comparison.
+- Only decrypt-and-scan is measured ciphertext-to-result. Index systems are measured with the index loaded (in heap)
+  or resident in a warm database. Rebuilding an in-process index from ciphertext after a restart was not measured
+  (the in-process builds took 21–22 s at 1,000,000 records including encryption in this harness).
+- Final verification (decrypt and score) is included in all EFS rows; the Lucene row verifies against the harness's
+  plaintext list.
+- The in-heap n-gram removal figure (7.6 ms) is a harness artefact (linear posting-list removal).
+- JVM heap differed between runs (8, 12 and 24 GB); retained-heap figures are unaffected, throughput of the
+  scanning systems could be.
+- Single machine, warm caches, one run per configuration; no repeat-variance estimate.
 
 ### Defects and design findings
 
@@ -163,4 +227,7 @@ build/install/efs-research/bin/efs-research e2pop surnames 20261019
 JAVA_OPTS="-Xmx24g" EFS_THROUGHPUT_SECONDS=10 EFS_UPDATE_OPS=200 \
   build/install/efs-research/bin/efs-research e1 fullnames 1000000 20261019 100 \
   decrypt-par,decrypt-1t,lucene-50,lucene-1024,del1-mem,ngram-mem
+# pooled persistent runs; needs docker compose -f compose.research.yaml up -d --wait
+./run-e1-pg.sh        # 100,000 records, n-gram and deletion
+./run-e1-pg-1m.sh     # 1,000,000 synthetic full names, deletion r=1 (about 35 minutes)
 ```

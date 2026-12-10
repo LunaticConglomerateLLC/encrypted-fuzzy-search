@@ -1,0 +1,33 @@
+ngram-pg n=100000 edit1 k=1: candRecall=0.8234 finalRecall=0.8234 finalMissQ=57 silentMiss=0 notCapFlagged=1 limitExc=199 meanCand=99.6 p50=46.16 p95=130.27 p99=145.61 ms
+ngram-pg n=100000 edit2 k=2: candRecall=0.6116 finalRecall=0.6116 finalMissQ=111 silentMiss=0 notCapFlagged=1 limitExc=199 meanCand=99.5 p50=42.48 p95=103.78 p99=138.94 ms
+ngram-pg n=100000 random k=1: candRecall=0.6111 finalRecall=0.6111 finalMissQ=2 silentMiss=0 notCapFlagged=0 limitExc=49 meanCand=98.2 p50=18.27 p95=47.83 p99=52.57 ms
+ngram-pg n=100000 edit1 k=1: candRecall=0.9407 finalRecall=0.9407 finalMissQ=31 silentMiss=0 notCapFlagged=2 limitExc=198 meanCand=993.9 p50=63.99 p95=143.01 p99=154.53 ms
+ngram-pg n=100000 edit2 k=2: candRecall=0.7919 finalRecall=0.7919 finalMissQ=76 silentMiss=0 notCapFlagged=2 limitExc=198 meanCand=992.8 p50=53.08 p95=111.93 p99=142.46 ms
+ngram-pg n=100000 random k=1: candRecall=0.7778 finalRecall=0.7778 finalMissQ=1 silentMiss=0 notCapFlagged=0 limitExc=37 meanCand=854.9 p50=27.02 p95=60.51 p99=70.07 ms
+del1-pg n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=4.1 p50=0.43 p95=0.83 p99=1.07 ms
+del1-pg n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.2 p50=0.37 p95=0.58 p99=0.59 ms
+del2-pg n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=8 meanCand=4.1 p50=2.04 p95=13.11 p99=16.51 ms
+del2-pg n=100000 edit2 k=2: candRecall=0.9983 finalRecall=0.9983 finalMissQ=2 silentMiss=0 notCapFlagged=0 limitExc=2 meanCand=44.8 p50=1.89 p95=14.64 p99=22.19 ms
+del2-pg n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.2 p50=0.70 p95=3.15 p99=6.12 ms
+wrote results/E1-surnames-100000-1796906156924.json
+ngram-pg n=100000 edit1 k=1: candRecall=0.8186 finalRecall=0.8186 finalMissQ=65 silentMiss=0 notCapFlagged=0 limitExc=200 meanCand=100.0 p50=63.25 p95=163.03 p99=194.90 ms
+ngram-pg n=100000 edit2 k=2: candRecall=0.5015 finalRecall=0.5015 finalMissQ=141 silentMiss=0 notCapFlagged=1 limitExc=199 meanCand=99.7 p50=49.66 p95=131.64 p99=168.50 ms
+ngram-pg n=100000 random k=1: candRecall=0.4400 finalRecall=0.4400 finalMissQ=3 silentMiss=0 notCapFlagged=0 limitExc=47 meanCand=98.1 p50=13.13 p95=53.25 p99=77.27 ms
+ngram-pg n=100000 edit1 k=1: candRecall=0.9206 finalRecall=0.9206 finalMissQ=39 silentMiss=0 notCapFlagged=0 limitExc=200 meanCand=1000.0 p50=80.68 p95=179.11 p99=206.98 ms
+ngram-pg n=100000 edit2 k=2: candRecall=0.7292 finalRecall=0.7292 finalMissQ=108 silentMiss=0 notCapFlagged=3 limitExc=197 meanCand=990.5 p50=64.27 p95=139.03 p99=177.93 ms
+ngram-pg n=100000 random k=1: candRecall=0.9200 finalRecall=0.9200 finalMissQ=1 silentMiss=0 notCapFlagged=0 limitExc=34 meanCand=784.8 p50=25.62 p95=68.95 p99=98.19 ms
+del1-pg n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=7.3 p50=0.43 p95=1.22 p99=1.46 ms
+del1-pg n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.3 p50=0.44 p95=0.72 p99=0.74 ms
+del2-pg n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=31 meanCand=7.3 p50=3.31 p95=20.04 p99=25.74 ms
+del2-pg n=100000 edit2 k=2: candRecall=0.9711 finalRecall=0.9711 finalMissQ=20 silentMiss=0 notCapFlagged=0 limitExc=20 meanCand=76.6 p50=2.35 p95=22.25 p99=28.12 ms
+del2-pg n=100000 random k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.3 p50=1.23 p95=7.67 p99=9.20 ms
+wrote results/E1-given-100000-1796906864883.json
+ngram-pg n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=100.0 p50=76.29 p95=133.75 p99=147.12 ms
+ngram-pg n=100000 edit2 k=2: candRecall=0.9860 finalRecall=0.9860 finalMissQ=2 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=100.0 p50=85.37 p95=118.56 p99=155.82 ms
+ngram-pg n=100000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=25 meanCand=100.0 p50=25.36 p95=45.69 p99=51.51 ms
+ngram-pg n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=1000.0 p50=110.28 p95=141.04 p99=179.13 ms
+ngram-pg n=100000 edit2 k=2: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=100 meanCand=1000.0 p50=109.40 p95=160.44 p99=169.71 ms
+ngram-pg n=100000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=19 meanCand=901.8 p50=39.37 p95=66.10 p99=73.61 ms
+del1-pg n=100000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.0 p50=0.45 p95=0.64 p99=0.67 ms
+del1-pg n=100000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.0 p50=0.46 p95=0.57 p99=0.60 ms
+wrote results/E1-fullnames-100000-1796907344436.json
