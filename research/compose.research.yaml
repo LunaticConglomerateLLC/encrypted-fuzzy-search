@@ -1,0 +1,21 @@
+# Research PostgreSQL: same digest-pinned image as ../compose.test.yaml, port 54330, with explicit memory settings
+# so that index pages can be cached. Settings are recorded in every result file.
+name: efs-research-postgres
+
+services:
+  postgres:
+    image: postgres:18-trixie@sha256:5a5a84b19854a9ffaa54082c166ff4ec27473a361e496e5ea167f298f2da9722
+    command: ["postgres", "-c", "shared_buffers=2GB", "-c", "effective_cache_size=5GB", "-c", "max_wal_size=8GB", "-c", "checkpoint_timeout=30min"]
+    shm_size: 3gb
+    environment:
+      POSTGRES_DB: efs_test
+      POSTGRES_USER: efs_test
+      POSTGRES_PASSWORD: efs_test_only
+    ports:
+      - "127.0.0.1:54330:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 5s

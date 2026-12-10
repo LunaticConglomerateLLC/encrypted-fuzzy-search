@@ -1,0 +1,3 @@
+del1-pg n=1000000 edit1 k=1: candRecall=1.0000 finalRecall=1.0000 finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=1.1 p50=1.16 p95=2.11 p99=2.66 ms
+del1-pg n=1000000 random k=1: candRecall=NaN finalRecall=NaN finalMissQ=0 silentMiss=0 notCapFlagged=0 limitExc=0 meanCand=0.0 p50=0.59 p95=0.71 p99=1.26 ms
+wrote results/E1-fullnames-1000000-1796909408289.json
