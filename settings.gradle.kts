@@ -9,3 +9,4 @@ rootProject.name = "encrypted-fuzzy-search"
 
 include("crypto-core")
 include("language-core")
+include("search-core")
