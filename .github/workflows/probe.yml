@@ -1,0 +1,8 @@
+name: probe
+on: [push, pull_request]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse --show-object-format && git log --oneline | head -3
