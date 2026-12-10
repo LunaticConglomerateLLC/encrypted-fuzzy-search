@@ -6,3 +6,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "encrypted-fuzzy-search"
+
+include("crypto-core")
