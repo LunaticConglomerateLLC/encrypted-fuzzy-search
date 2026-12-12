@@ -72,13 +72,13 @@ docker compose -f compose.test.yaml up --detach --wait   # disposable PostgreSQL
 ./gradlew --no-daemon spotlessApply                      # format Java, Gradle files, Markdown, workflow YAML
 ./gradlew --no-daemon clean check                        # format check, compile, tests, PostgreSQL functional tests, coverage
 docker compose -f compose.test.yaml down --volumes --remove-orphans
-(cd kotlin-interop && ../gradlew test)                   # Kotlin consumer check (not yet run by CI)
+(cd kotlin-interop && ../gradlew test)                   # Kotlin consumer check (also run by CI)
 ./gradlew cyclonedxBom                                   # SBOM
 ```
 
 Focused runs: `./gradlew :postgres-adapter:test` (unit), `./gradlew :postgres-adapter:functionalTest` (needs the Compose database). `dependencyCheckAnalyze` needs an `NVD_API_KEY`; do not commit one.
 
-CI (`.github/workflows/ci.yml`) runs `clean check` on JDK 21 and 25 with a PostgreSQL service. It does not yet build `research/`, `kotlin-interop/`, documentation or release artifacts; if you rely on one of those, run it locally. Inherited release and publication automation is not enabled. Do not add workflows that publish, tag, or hold publishing credentials without approval, and keep workflow permissions least-privilege (`contents: read` by default).
+CI (`.github/workflows/ci.yml`) runs `clean check` on JDK 21 and 25 with a PostgreSQL service. A second job builds `kotlin-interop/` and `research/`, and the documentation workflow builds and link-checks the site under its base path. CI does not build release artifacts. The production documentation deploy workflow is manual or release-called only and does nothing unless the repository variable `DOCS_DEPLOY_ENABLED` is `true`; inherited release and publication automation is not enabled. Do not add workflows that publish, tag, or hold publishing credentials without approval, and keep workflow permissions least-privilege (`contents: read` by default).
 
 ## 6. Autonomy
 
