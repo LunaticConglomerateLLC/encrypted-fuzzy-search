@@ -9,36 +9,70 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: Build and test (JDK ${{ matrix.java }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         java: ['21', '25']
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Start disposable PostgreSQL test database
         run: docker compose -f compose.test.yaml up --detach --wait --wait-timeout 60
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
       - name: Build, check formatting, test and verify coverage
         run: ./gradlew --no-daemon clean check
       - name: Upload test and coverage reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports-jdk-${{ matrix.java }}
           path: |
             **/build/reports/tests/**
             **/build/reports/jacoco/**
           if-no-files-found: ignore
+      - name: Stop and remove disposable PostgreSQL test database
+        if: always()
+        run: docker compose -f compose.test.yaml down --volumes --remove-orphans
+
+  satellites:
+    name: Kotlin interop and research builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start disposable PostgreSQL test database
+        run: docker compose -f compose.test.yaml up --detach --wait --wait-timeout 60
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - name: Kotlin consumer of the published API surface
+        working-directory: kotlin-interop
+        run: ../gradlew --no-daemon check
+      - name: Research harness compiles and its tests pass
+        working-directory: research
+        run: ../gradlew --no-daemon check
       - name: Stop and remove disposable PostgreSQL test database
         if: always()
         run: docker compose -f compose.test.yaml down --volumes --remove-orphans
