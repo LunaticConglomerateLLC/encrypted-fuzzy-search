@@ -15,8 +15,8 @@ dependencyResolutionManagement {
 
 includeBuild("..") {
     dependencySubstitution {
-        substitute(module("efs:crypto-core")).using(project(":crypto-core"))
-        substitute(module("efs:language-core")).using(project(":language-core"))
-        substitute(module("efs:search-core")).using(project(":search-core"))
+        substitute(module("com.wearelunatic:efs-crypto-core")).using(project(":crypto-core"))
+        substitute(module("com.wearelunatic:efs-language-core")).using(project(":language-core"))
+        substitute(module("com.wearelunatic:efs-search-core")).using(project(":search-core"))
     }
 }

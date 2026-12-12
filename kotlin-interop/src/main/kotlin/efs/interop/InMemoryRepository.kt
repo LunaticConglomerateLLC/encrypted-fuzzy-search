@@ -1,9 +1,9 @@
 package efs.interop
 
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.EncryptedSearchDocument
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.ProtectedToken
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.SearchCandidate
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.TokenIndexRepository
+import com.wearelunatic.efs.search.EncryptedSearchDocument
+import com.wearelunatic.efs.search.ProtectedToken
+import com.wearelunatic.efs.search.SearchCandidate
+import com.wearelunatic.efs.search.TokenIndexRepository
 
 /** A Kotlin implementation of the Java repository interface, used to check source-level interop. */
 class InMemoryRepository : TokenIndexRepository {

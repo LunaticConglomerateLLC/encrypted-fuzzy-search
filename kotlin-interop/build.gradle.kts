@@ -10,7 +10,7 @@ kotlin {
 }
 
 dependencies {
-    implementation("efs:search-core")
+    implementation("com.wearelunatic:efs-search-core")
     testImplementation("org.testng:testng:7.12.0")
     testImplementation(kotlin("test-testng"))
 }

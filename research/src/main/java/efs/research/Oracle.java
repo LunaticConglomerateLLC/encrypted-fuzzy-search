@@ -1,6 +1,6 @@
 package efs.research;
 
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.CodePointLevenshteinScorer;
+import com.wearelunatic.efs.search.CodePointLevenshteinScorer;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;

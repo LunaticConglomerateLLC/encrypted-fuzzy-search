@@ -1,7 +1,7 @@
 package efs.research;
 
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.crypto.AuthenticatedFieldCipher;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.CodePointLevenshteinScorer;
+import com.wearelunatic.efs.crypto.AuthenticatedFieldCipher;
+import com.wearelunatic.efs.search.CodePointLevenshteinScorer;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.List;

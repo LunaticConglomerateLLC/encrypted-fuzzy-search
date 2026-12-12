@@ -1,21 +1,21 @@
 package efs.research;
 
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.crypto.AuthenticatedFieldCipher;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.crypto.ExactBlindIndexer;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.crypto.NgramBlindIndexer;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.crypto.ScopedKeyDeriver;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.language.CanonicalTextNormalizer;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.EncryptedFuzzySearchService;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.FuzzySearchResult;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.IndexLeakage;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.ProtectedDeletionStrategy;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.ProtectedExactStrategy;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.ProtectedIndexStrategy;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.ProtectedNgramStrategy;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.SearchOutcome;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.SearchPolicy;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.SearchRequest;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.TokenIndexRepository;
+import com.wearelunatic.efs.crypto.AuthenticatedFieldCipher;
+import com.wearelunatic.efs.crypto.ExactBlindIndexer;
+import com.wearelunatic.efs.crypto.NgramBlindIndexer;
+import com.wearelunatic.efs.crypto.ScopedKeyDeriver;
+import com.wearelunatic.efs.language.CanonicalTextNormalizer;
+import com.wearelunatic.efs.search.EncryptedFuzzySearchService;
+import com.wearelunatic.efs.search.FuzzySearchResult;
+import com.wearelunatic.efs.search.IndexLeakage;
+import com.wearelunatic.efs.search.ProtectedDeletionStrategy;
+import com.wearelunatic.efs.search.ProtectedExactStrategy;
+import com.wearelunatic.efs.search.ProtectedIndexStrategy;
+import com.wearelunatic.efs.search.ProtectedNgramStrategy;
+import com.wearelunatic.efs.search.SearchOutcome;
+import com.wearelunatic.efs.search.SearchPolicy;
+import com.wearelunatic.efs.search.SearchRequest;
+import com.wearelunatic.efs.search.TokenIndexRepository;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Set;
@@ -151,17 +151,12 @@ public final class EfsSystem implements SearchSystem {
   }
 
   private static int levenshtein(String a, String b) {
-    return new io.github.lunaticconglomeratellc.encryptedfuzzysearch.search
-            .CodePointLevenshteinScorer()
-        .distance(a, b);
+    return new com.wearelunatic.efs.search.CodePointLevenshteinScorer().distance(a, b);
   }
 
   @Override
   public String placement() {
-    return repository
-            instanceof
-            io.github.lunaticconglomeratellc.encryptedfuzzysearch.postgres
-                .PostgresTokenIndexRepository
+    return repository instanceof com.wearelunatic.efs.postgres.PostgresTokenIndexRepository
         ? "persistent-keyed-token-index+ciphertext(postgresql)"
         : "keyed-token-heap-index+ciphertext(in-process)";
   }

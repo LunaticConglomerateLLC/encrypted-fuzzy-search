@@ -5,6 +5,7 @@ plugins {
     id("org.owasp.dependencycheck") version "13.0.0"
     id("org.cyclonedx.bom") version "3.5.1"
 }
+group = "com.wearelunatic"
 version = "1.0.0-SNAPSHOT"
 
 spotless {
@@ -33,7 +34,12 @@ subprojects {
     apply(plugin = "java-library")
     apply(plugin = "jacoco")
 
+    group = rootProject.group
     version = rootProject.version
+
+    extensions.configure<BasePluginExtension> {
+        archivesName.set("efs-${project.name}")
+    }
 
     extensions.configure<JavaPluginExtension> {
         withSourcesJar()
