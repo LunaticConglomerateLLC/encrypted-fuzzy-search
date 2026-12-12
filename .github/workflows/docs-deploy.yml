@@ -1,0 +1,73 @@
+# Production documentation deployment. Not triggered by pushes or pull requests.
+# It is intended to be called from the release workflow once the release process is approved,
+# and it does nothing unless the repository variable DOCS_DEPLOY_ENABLED is 'true'.
+name: Deploy documentation
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Tag or commit on main to deploy
+        required: true
+        type: string
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit on main to deploy
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Cloudflare Workers
+    if: vars.DOCS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: docs-production
+    concurrency:
+      group: documentation-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the ref to be on main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: docs/requirements.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Build the site (strict)
+        run: |
+          python -m pip install --disable-pip-version-check -r docs/requirements.txt
+          python -m mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+      - name: Deploy
+        run: npx --yes wrangler@4.148.0 deploy --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify the published site and the root site
+        run: |
+          set -euo pipefail
+          for path in / /status/; do
+            curl --fail --location --silent --show-error --retry 8 --retry-all-errors --retry-delay 10 \
+              "https://wearelunatic.com/encrypted-fuzzy-search${path}" --output /dev/null
+          done
+          curl --fail --location --silent --show-error https://wearelunatic.com/ --output /dev/null

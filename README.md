@@ -52,6 +52,21 @@ For focused feedback, run `./gradlew --no-daemon :postgres-adapter:test` for the
 Tests are required for implementation changes. The project target is at least 90% line coverage per module containing production sources.
 CI checks formatting and Java compiler warnings, runs tests on JDK 21 and 25, and enforces the coverage threshold for modules with production code. The dependency audit and release workflow are described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Documentation site
+
+The documentation is Markdown under `docs/`, built with Material for MkDocs (`mkdocs<2`, pinned in `docs/requirements.txt`) and deployed as Cloudflare Workers static assets through `wrangler.jsonc`.
+
+```sh
+python3 -m venv .venv-docs && .venv-docs/bin/pip install -r docs/requirements.txt
+.venv-docs/bin/mkdocs serve                  # live preview on http://127.0.0.1:8000/encrypted-fuzzy-search/
+.venv-docs/bin/mkdocs build --strict         # build into site/ and fail on broken links or navigation
+scripts/docs/check_links.sh                  # offline link check of site/ (requires lychee)
+npx wrangler@4.148.0 dev --config wrangler.jsonc --port 8787 &   # serve site/ under the production base path
+python3 scripts/docs/verify_served_site.py http://127.0.0.1:8787 /encrypted-fuzzy-search/ https://wearelunatic.com/encrypted-fuzzy-search/
+```
+
+The `Documentation` workflow runs the same checks on pull requests. Production deployment (`docs-deploy.yml`) is disabled until the repository variable `DOCS_DEPLOY_ENABLED` is `true`; the deployment secrets are described in [docs/adr/0002](docs/adr/0002-documentation-site-and-hosting.md).
+
 ## Contributing
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages. This keeps the history readable and supports release-please versioning. Add tests with behavior changes, avoid plaintext or secret material in logs and fixtures, and document security or compatibility changes.

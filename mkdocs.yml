@@ -1,0 +1,64 @@
+site_name: Encrypted Fuzzy Search
+site_description: A Java library for searching encrypted fields.
+site_url: https://wearelunatic.com/encrypted-fuzzy-search/
+repo_url: https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search
+repo_name: LunaticConglomerateLLC/encrypted-fuzzy-search
+edit_uri: edit/main/docs/
+copyright: Licensed under the Apache License, Version 2.0.
+
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  requirements.txt
+
+# Fail the build on broken navigation, links, anchors or configuration.
+strict: true
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+theme:
+  name: material
+  font: false
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.action.edit
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Status and limits: status.md
+  - Architecture decisions:
+      - adr/README.md
+      - adr/0001-package-namespace-and-maven-coordinates.md
+      - adr/0002-documentation-site-and-hosting.md
+      - adr/0003-build-release-and-publishing-model.md
