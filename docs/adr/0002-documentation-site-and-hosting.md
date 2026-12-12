@@ -36,3 +36,15 @@ Facts checked on 2026-12-12:
 ## Existing deployment (checked 2026-12-12)
 
 A Worker named `encrypted-fuzzy-search-docs` is already serving `https://wearelunatic.com/encrypted-fuzzy-search/` (HTTP 200, canonical URL under the sub-path, 404 for unknown pages, root site unaffected). This shows that an assets-only Worker with the two narrow zone routes and `assets.base_path` works in production. The committed `wrangler.jsonc` is the only Cloudflare configuration and is reused; no second deployment configuration is added. The content currently served predates the rebuild and must be replaced or taken down under the owner's control.
+
+## Configuration the owner must provide (nothing is configured yet)
+
+| Item | Where | Purpose |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | GitHub environment secrets (`docs-production`, `docs-preview`) | Account API token scoped to Workers Scripts edit on one account, plus the zone routes permission for `wearelunatic.com`. Use separate tokens for preview and production. |
+| `CLOUDFLARE_ACCOUNT_ID` | Same environments | Account that owns the `wearelunatic.com` zone and the `encrypted-fuzzy-search-docs` Worker. |
+| `DOCS_DEPLOY_ENABLED=true` | Repository variable | Enables `docs-deploy.yml`. Leave unset until production deployment is approved. |
+| `DOCS_PREVIEWS_ENABLED=true` | Repository variable | Enables pull-request previews. Leave unset until `wrangler preview` is verified in the account. |
+| Required reviewers | Environment `docs-production` | Human approval before any production deployment. |
+
+Pull requests from forks never receive these secrets. The `docs-deploy.yml` workflow is written to be called from the release workflow and refuses to run unless enabled.

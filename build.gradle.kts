@@ -16,7 +16,7 @@ spotless {
     format("misc") {
         target(
             fileTree(rootDir) {
-                include("*.gradle.kts", "*.md", ".github/**/*.yml", ".github/**/*.yaml")
+                include("*.gradle.kts", "*.md", "docs/**/*.md", ".github/**/*.yml", ".github/**/*.yaml")
                 exclude("**/build/**", "**/.gradle/**")
             })
         trimTrailingWhitespace()
