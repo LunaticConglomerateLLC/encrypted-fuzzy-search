@@ -3,7 +3,7 @@
 
 dependencies {
     api(project(":search-core"))
-    runtimeOnly("org.postgresql:postgresql:42.7.13")
+    runtimeOnly("org.postgresql:postgresql:42.7.15")
 }
 
 val databaseFunctionalTestClasses = listOf(
