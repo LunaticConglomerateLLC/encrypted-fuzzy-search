@@ -1,6 +1,6 @@
 # ADR 0002: Documentation site generator and hosting
 
-Status: Proposed (needs owner approval)
+Status: Accepted conditionally (owner, 2026-12-12). Production routes, DNS and deployed Workers must not change without separate owner approval.
 
 ## Context
 
@@ -32,3 +32,7 @@ Facts checked on 2026-12-12:
 
 - Python is needed for docs builds; Node only for Wrangler.
 - Material's maintenance status is a known risk, accepted because the content is plain Markdown and migration to Zensical or another generator is bounded.
+
+## Existing deployment (checked 2026-12-12)
+
+A Worker named `encrypted-fuzzy-search-docs` is already serving `https://wearelunatic.com/encrypted-fuzzy-search/` (HTTP 200, canonical URL under the sub-path, 404 for unknown pages, root site unaffected). This shows that an assets-only Worker with the two narrow zone routes and `assets.base_path` works in production. The committed `wrangler.jsonc` is the only Cloudflare configuration and is reused; no second deployment configuration is added. The content currently served predates the rebuild and must be replaced or taken down under the owner's control.

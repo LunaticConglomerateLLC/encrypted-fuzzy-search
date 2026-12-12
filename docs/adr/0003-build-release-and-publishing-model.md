@@ -1,6 +1,6 @@
 # ADR 0003: Build, release and publishing model
 
-Status: Proposed (needs owner approval)
+Status: Proposed. Owner approved continuing preparation (2026-12-12); publication stays disabled until the release-readiness gates and final owner approval.
 
 ## Context
 

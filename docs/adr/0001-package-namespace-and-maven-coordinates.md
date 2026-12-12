@@ -1,6 +1,6 @@
 # ADR 0001: Package namespace and Maven coordinates
 
-Status: Proposed (needs owner approval)
+Status: Accepted (owner, 2026-12-12: Option A)
 
 ## Context
 
@@ -34,8 +34,6 @@ Option A, conditional on the owner confirming control of `wearelunatic.com` DNS.
 - The Central namespace must be verified before the first upload; this needs the owner's account and DNS access.
 - Sonatype's publisher-tier policy (effective 2026-10-01) may require a paid tier for artifacts supporting a commercial product. The owner should check this before relying on the free tier.
 
-## Decisions needed from the owner
+## Decision
 
-1. Option A or B.
-2. Confirmation of DNS control (A) and the Central Portal account that will own the namespace.
-3. Artifact ID scheme.
+The owner accepted Option A on 2026-12-12 and confirmed ownership of `wearelunatic.com`, whose DNS is managed in Cloudflare. Artifact IDs use the `efs-*` prefix; the final module list follows the approved architecture. Namespace verification through the official Sonatype process remains to be done by the owner's Central Portal account before any publication attempt.
