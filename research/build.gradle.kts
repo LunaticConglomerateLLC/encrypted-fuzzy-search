@@ -8,8 +8,8 @@ java {
 }
 
 dependencies {
-    implementation("efs:search-core")
-    implementation("efs:postgres-adapter")
+    implementation("com.wearelunatic:efs-search-core")
+    implementation("com.wearelunatic:efs-postgres-adapter")
     implementation("org.apache.lucene:lucene-core:10.5.2")
     implementation("org.postgresql:postgresql:42.7.13")
     implementation("com.zaxxer:HikariCP:7.0.2")
