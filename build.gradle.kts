@@ -13,8 +13,11 @@ spotless {
         googleJavaFormat("1.34.1")
     }
     format("misc") {
-        target("*.gradle.kts", "*.md", ".github/**/*.yml", ".github/**/*.yaml")
-        targetExclude("build/**", "**/build/**")
+        target(
+            fileTree(rootDir) {
+                include("*.gradle.kts", "*.md", ".github/**/*.yml", ".github/**/*.yaml")
+                exclude("**/build/**", "**/.gradle/**")
+            })
         trimTrailingWhitespace()
         endWithNewline()
     }
