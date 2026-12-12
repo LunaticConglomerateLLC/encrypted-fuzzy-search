@@ -12,7 +12,7 @@ Known evidence so far (`research/FINDINGS-E1-E2.md`): persistent n-gram retrieva
 
 **Security objectives and limits.** Protect field contents at rest and keep tenants and keys isolated. EFS does not promise zero-leakage search: protected indexes can reveal equality, frequency, overlap, candidate sets and access patterns. Never describe a configuration as secure because an attack failed.
 
-**Modules** (root Gradle build, `settings.gradle.kts`):
+**Modules** (root Gradle build, `settings.gradle.kts`). Maven group `com.wearelunatic`, artifact IDs `efs-<module>`, Java packages under `com.wearelunatic.efs` (ADR 0001):
 
 | Module | Responsibility |
 | --- | --- |
@@ -40,7 +40,7 @@ GitHub is the system of record: issues, the "EFS v1.0.0" Project (Backlog, Ready
 
 CI passing is necessary, not sufficient, for security-sensitive changes.
 
-Architecture decisions go in an ADR (`docs/adr/`, once created) when they change a module boundary, public API, persisted format, cryptographic construction, supported configuration, completeness contract, dependency policy, or release/publication process. Proposed ADRs need owner approval before the change that depends on them merges.
+Architecture decisions go in an ADR (`docs/adr/`, index in `docs/adr/README.md`; only `Accepted` records are binding) when they change a module boundary, public API, persisted format, cryptographic construction, supported configuration, completeness contract, dependency policy, or release/publication process. Proposed ADRs need owner approval before the change that depends on them merges.
 
 ## 3. Engineering standards
 
@@ -84,7 +84,7 @@ CI (`.github/workflows/ci.yml`) runs `clean check` on JDK 21 and 25 with a Postg
 
 You may, without asking: investigate and fix defects; add tests; fix CI; prepare PRs and issues; improve documentation; refactor inside the approved architecture; maintain the Project and milestone; run approved experiments; prepare release infrastructure that does not publish.
 
-You must get **owner approval** before: accepting security-risk thresholds or supported configurations; major architectural decisions or security tradeoffs; final Maven coordinates and public namespace; changes needing the owner's credentials or external accounts (Cloudflare, Sonatype, GPG keys, DNS); publishing Maven artifacts or the production documentation site; creating a release or tag; destructive repository operations (force-push, history rewrite, deleting branches or repositories).
+You must get **owner approval** before: accepting security-risk thresholds or supported configurations; major architectural decisions or security tradeoffs; changes to the accepted Maven coordinates or public namespace; changes needing the owner's credentials or external accounts (Cloudflare, Sonatype, GPG keys, DNS); publishing Maven artifacts or the production documentation site; creating a release or tag; destructive repository operations (force-push, history rewrite, deleting branches or repositories).
 
 **Stop and escalate** when: a result contradicts an approved decision; a security finding is critical or ambiguous; an approval gate blocks the current task (continue other independent work); you cannot satisfy an acceptance criterion without lowering it. Do not lower acceptance criteria to finish.
 
@@ -97,4 +97,4 @@ You must get **owner approval** before: accepting security-risk thresholds or su
 - No issue numbers or internal planning references in published documentation. Do not publish private attack research.
 - Examples must compile or be covered by tests where practical. When a documentation site exists, build it with strict validation in CI so broken navigation and links fail.
 - Review human-facing prose with the `humanizer` skill when available; keep a neutral reference tone.
-- The project site belongs under `https://wearelunatic.com/encrypted-fuzzy-search/`; never take over the root domain.
+- The project site belongs under `https://wearelunatic.com/encrypted-fuzzy-search/`; never take over the root domain. A Worker already serves that path, configured by the committed `wrangler.jsonc` (once the site PR lands). Reuse that configuration; do not create a second one, and do not change Cloudflare routes, DNS or deployed Workers without owner approval (ADR 0002).
