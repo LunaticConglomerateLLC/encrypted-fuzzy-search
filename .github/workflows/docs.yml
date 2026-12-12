@@ -1,0 +1,104 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'wrangler.jsonc'
+      - 'scripts/docs/**'
+      - '.github/workflows/docs*.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'wrangler.jsonc'
+      - 'scripts/docs/**'
+      - '.github/workflows/docs*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and validate documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: docs/requirements.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install documentation toolchain
+        run: python -m pip install --disable-pip-version-check -r docs/requirements.txt
+      - name: Build the site (strict)
+        run: python -m mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+      - name: Mount the site under its base path for link checking
+        run: |
+          mkdir -p "${{ runner.temp }}/linkroot"
+          ln -s "$PWD/site" "${{ runner.temp }}/linkroot/encrypted-fuzzy-search"
+      - name: Check internal links offline
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: --offline --no-progress --include-fragments --root-dir "${{ runner.temp }}/linkroot" "${{ runner.temp }}/linkroot/encrypted-fuzzy-search/**/*.html"
+          fail: true
+      - name: Serve the site under its base path and verify it
+        run: |
+          npx --yes wrangler@4.148.0 dev --config wrangler.jsonc --port 8787 --ip 127.0.0.1 > wrangler-dev.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl --silent --fail --output /dev/null http://127.0.0.1:8787/encrypted-fuzzy-search/ && break
+            sleep 2
+          done
+          python scripts/docs/verify_served_site.py http://127.0.0.1:8787 /encrypted-fuzzy-search/ https://wearelunatic.com/encrypted-fuzzy-search/ \
+            || { cat wrangler-dev.log; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: efs-docs-site
+          path: site
+          retention-days: 7
+
+  preview:
+    name: Preview deployment (same-repository pull requests only)
+    needs: build
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.DOCS_PREVIEWS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: docs-preview
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: efs-docs-site
+          path: site
+      - name: Deploy a Workers preview
+        id: preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+        run: npx --yes wrangler@4.148.0 preview --config wrangler.jsonc --name "$PREVIEW_NAME" --json | tee preview.json
