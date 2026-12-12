@@ -1,9 +1,9 @@
 package efs.research;
 
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.EncryptedSearchDocument;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.ProtectedToken;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.SearchCandidate;
-import io.github.lunaticconglomeratellc.encryptedfuzzysearch.search.TokenIndexRepository;
+import com.wearelunatic.efs.search.EncryptedSearchDocument;
+import com.wearelunatic.efs.search.ProtectedToken;
+import com.wearelunatic.efs.search.SearchCandidate;
+import com.wearelunatic.efs.search.TokenIndexRepository;
 import java.util.HashSet;
 import java.util.List;
 

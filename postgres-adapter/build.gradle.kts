@@ -7,8 +7,8 @@ dependencies {
 }
 
 val databaseFunctionalTestClasses = listOf(
-    "io.github.lunaticconglomeratellc.encryptedfuzzysearch.postgres.PostgresEncryptedFuzzySearchFunctionalTest",
-    "io.github.lunaticconglomeratellc.encryptedfuzzysearch.postgres.PostgresTokenIndexRepositoryTest",
+    "com.wearelunatic.efs.postgres.PostgresEncryptedFuzzySearchFunctionalTest",
+    "com.wearelunatic.efs.postgres.PostgresTokenIndexRepositoryTest",
 )
 
 val functionalTest = tasks.register<Test>("functionalTest") {
@@ -47,7 +47,7 @@ tasks.register<JavaExec>("fuzzySearchBenchmark") {
     classpath = sourceSets["test"].runtimeClasspath
     setExecutable("${System.getProperty("java.home")}/bin/java")
     mainClass.set(
-        "io.github.lunaticconglomeratellc.encryptedfuzzysearch.postgres.FuzzySearchBenchmark")
+        "com.wearelunatic.efs.postgres.FuzzySearchBenchmark")
 }
 
 tasks.register<JavaExec>("postgresLoadBenchmark") {
@@ -57,5 +57,5 @@ tasks.register<JavaExec>("postgresLoadBenchmark") {
     classpath = sourceSets["test"].runtimeClasspath
     setExecutable("${System.getProperty("java.home")}/bin/java")
     mainClass.set(
-        "io.github.lunaticconglomeratellc.encryptedfuzzysearch.postgres.PostgresLoadBenchmark")
+        "com.wearelunatic.efs.postgres.PostgresLoadBenchmark")
 }
