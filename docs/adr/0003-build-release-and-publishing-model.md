@@ -25,3 +25,10 @@ The build is a Gradle (9.8.1) multi-module Java 21 project at version `1.0.0-SNA
 
 - Needs owner-provided Central account, signing key and GitHub environment configuration.
 - Dry runs must confirm the plugin and release-please behaviors marked above before the release workflow is enabled.
+
+## Dry-run findings (2026-12-12, local, nothing uploaded)
+
+- Plugin 0.37.0 applied to all four modules on Gradle 9.8.1 / JDK 25 (Java 21 release target): `publishToMavenLocal` succeeded and produced `.jar`, `-sources.jar`, `-javadoc.jar`, `.pom` and `.module` per module under the `com.wearelunatic` coordinates. Signing was not exercised (no key).
+- The plugin registers Central tasks per module, so each module becomes its own deployment and needs its own approval click in the Portal. Accepting that is simpler than adding a bundling plugin; revisit if it becomes burdensome.
+- The Javadoc task reports about 100 warnings (missing `@param`/`@return` tags). They do not fail the build now, but public API documentation must be completed before v1.0.0.
+- Two consecutive local `clean assemble` runs gave identical jar checksums. This is not yet proof of reproducibility across machines; the explicit archive settings and a CI comparison are still required.
