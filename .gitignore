@@ -1,0 +1,11 @@
+.gradle/
+site/
+**/build/
+**/bin/
+.idea/
+.vscode/
+.DS_Store
+
+
+.opencode/node_modules
+.opencode/package*json
