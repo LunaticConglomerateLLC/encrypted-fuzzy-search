@@ -29,6 +29,13 @@ The build is a Gradle (9.8.1) multi-module Java 21 project at version `1.0.0-SNA
 ## Dry-run findings (2026-12-12, local, nothing uploaded)
 
 - Plugin 0.37.0 applied to all four modules on Gradle 9.8.1 / JDK 25 (Java 21 release target): `publishToMavenLocal` succeeded and produced `.jar`, `-sources.jar`, `-javadoc.jar`, `.pom` and `.module` per module under the `com.wearelunatic` coordinates. Signing was not exercised (no key).
-- The plugin registers Central tasks per module, so each module becomes its own deployment and needs its own approval click in the Portal. Accepting that is simpler than adding a bundling plugin; revisit if it becomes burdensome.
+- The plugin registers Central tasks per module, so each module becomes its own deployment and needs its own approval click in the Portal.
 - The Javadoc task reports about 100 warnings (missing `@param`/`@return` tags). They do not fail the build now, but public API documentation must be completed before v1.0.0.
 - Two consecutive local `clean assemble` runs gave identical jar checksums. This is not yet proof of reproducibility across machines; the explicit archive settings and a CI comparison are still required.
+
+## Single-deployment findings (2026-12-12, from vendor documentation, not yet dry-run)
+
+- The Central Portal upload accepts one zip bundle holding several components laid out in Maven repository format, up to 1 GB. All module artifacts can therefore be validated and published as one deployment with one approval (https://central.sonatype.org/publish/publish-portal-upload/).
+- `com.gradleup.nmcp.settings` 1.6.2 aggregates the publications of all modules into a single zip and uploads it with `publishAggregationToCentralPortal`. `publishingType = "USER_MANAGED"` stops at validation so the owner publishes in the Portal. It requires Gradle 8.8 or newer and does not create publications, so the modules still need `maven-publish` and `signing` (or another plugin that creates publications).
+- Consequence for the decision: prefer one deployment per release, so a release is all-or-nothing and needs one approval. The open question is whether the vanniktech plugin's publications can be aggregated by nmcp or whether plain `maven-publish` with `signing` and the POM/sources/javadoc configuration is simpler. Resolve it with a local dry run before the publishing configuration is merged. If neither combination works, fall back to one deployment per module.
+- Nothing is uploaded and no credentials are configured while this ADR is Proposed.
