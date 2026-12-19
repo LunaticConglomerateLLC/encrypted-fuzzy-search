@@ -1,24 +1,40 @@
 # Encrypted Fuzzy Search
 
-> **Status: unvalidated development baseline.** This repository is being rebuilt towards the first official release, v1.0.0. Earlier v0.x-v4.x numbers were internal experiments and are not releases. Code imported from those experiments has not been validated and must not be used in production. Statements below about releases and supported profiles describe the earlier experiments and will be replaced when the documentation is rebuilt.
+> **Status: preparing v1.0.0.** This repository is the first official release line; earlier v0.x-v4.x numbers were internal experiments and are not releases. The supported v1 path is authenticated field encryption, exact blind indexes, and fuzzy matching done by decrypting and verifying candidates in the application. Persistent fuzzy candidate indexes (n-gram 2+3, deletion r=1/r=2) are experimental and opt-in: not supported, not a default, no confidentiality claim, not production-eligible. The architecture decision (issue #9) and the independent review (issue #8) are not complete, and no production security claim is made.
 
 Encrypted Fuzzy Search (EFS) is a Java-first library for applications that need to search fields stored as ciphertext. It creates keyed search tokens so a database can find candidate records without storing plaintext search values or raw character grams. The application decrypts and checks those candidates before returning matches.
 
-EFS is an early-stage project, and its APIs may change. Its first cryptographic foundation release was v0.1.0; later work has added protected fuzzy search, PostgreSQL integration, multilingual experiments, and performance reporting. See [ARCHITECTURE.md](ARCHITECTURE.md) for supported profiles, limits, leakage, and reindexing requirements.
+EFS is in preparation for its first stable release, and its APIs may still change. It covers field encryption, protected indexes, PostgreSQL integration, multilingual normalization and benchmarking. See [THREAT_MODEL.md](THREAT_MODEL.md) for the attacker models and evidence, and [docs/status.md](docs/status.md) for the current limits.
 
-## What the library is intended to provide
+## What the library provides
 
-- Authenticated encryption for application fields.
-- Keyed indexes for exact and fuzzy candidate retrieval.
-- Authorized final verification and ranking in the application.
-- Explicit exact, bounded-fuzzy, and approximate search contracts with completeness metadata.
-- Optional caller-supplied aliases and explicitly selected transliteration providers; these are outside the production allowlist.
-- Experimental final-scoring profiles for edit, token, and candidate-local ranking comparisons.
-- Explicitly allowlisted isotonic score calibration with held-out evaluation metrics.
-- Unicode normalization and multilingual search variants.
-- A framework-independent core with PostgreSQL as the first storage adapter.
+Supported v1 path:
 
-This project does not promise zero-leakage search. A database containing protected indexes may still reveal equality, frequency, overlap, candidate sets, and access patterns. See [ARCHITECTURE.md](ARCHITECTURE.md) for the current design boundaries.
+- Authenticated (AEAD) encryption for application fields, with key separation and versioning.
+- Exact blind indexes for equality lookup.
+- Fuzzy matching by decrypting and verifying candidates in the application (decrypt-scan baseline), with authorized verification and ranking only.
+- Explicit search contracts with completeness metadata.
+- Unicode normalization, and a framework-independent core with PostgreSQL as the first storage adapter (the adapter is not a mandatory architectural dependency).
+
+Experimental and opt-in, with no confidentiality claim:
+
+- Persistent fuzzy candidate indexes: n-gram 2+3, deletion r=1, deletion r=2. They are not default, not supported and not production-eligible.
+- Experimental final-scoring profiles, caller-supplied aliases, explicitly selected transliteration providers and isotonic score calibration (outside the production allowlist).
+
+N-gram indexing is not a confidentiality mechanism for low-entropy personal-name fields. Deletion r=1 remains a candidate only: it is insertion-vulnerable, its leakage profile is uncharacterized, and it amplifies storage substantially (about 160x at 1M full names in the evaluation).
+
+## Security evaluation
+
+The E3/E4 evaluation (issue #2) measured recovery against public name lists, not production approval. The strongest supported wording is **"not falsified under named attacks in this evaluation"**:
+
+- Dictionary matching recovered in-dictionary values for every algorithm (top-1: n-gram 0.68-0.79, deletion r=1 0.05-0.15, exact control 0.00-0.10, frequency baseline 0.01-0.10 across fields).
+- Chosen-plaintext insertion decoding was the strongest attack for every algorithm, including the exact-index control (n-gram 1.000, deletion r=1 0.74-0.90, exact 0.65-0.83).
+- Out-of-dictionary values had no exact recovery by the tested attacks, but partial string leakage was observed; this is not a guarantee.
+- Index-key compromise identifies every in-dictionary record (index-key-only ceiling, not a blind dump). Cross-tenant indexes with different keys showed no token overlap, yet n-gram records were linkable across tenants by posting-frequency signatures.
+
+See [THREAT_MODEL.md](THREAT_MODEL.md) for the assumptions and the evidence index. The Census 2000 dictionary (D3) is excluded from decision evidence because its licence and provenance are unverified.
+
+This project does not promise zero-leakage search. A database containing protected indexes may still reveal equality, frequency, overlap, candidate sets, and access patterns. See [THREAT_MODEL.md](THREAT_MODEL.md) for the current design boundaries.
 
 ## Modules
 

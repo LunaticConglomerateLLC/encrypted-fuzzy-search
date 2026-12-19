@@ -13,18 +13,37 @@ This page describes what is known today. It will be replaced by the full support
 
 None of these is published to Maven Central yet.
 
-## Search strategies
+## Supported and experimental
 
-Measurements so far come from synthetic and public-name datasets on one machine, and they are inputs to a decision rather than a verdict.
+The supported v1 path is authenticated field encryption, exact blind indexes, and fuzzy
+matching by decrypting and verifying candidates in the application.
 
-| Approach | What the measurements show | Status |
-| --- | --- | --- |
-| Persistent n-gram index | Slow at the candidate caps tested, and recall dropped when the candidate limit truncated results | Not a credible default; likely to be removed or restricted |
-| Persistent deletion-variant index | Low candidate-retrieval latency, but large storage growth, and its leakage has not been evaluated | Under evaluation |
-| In-process search | Viable alternative | Under evaluation |
-| Decrypt-and-scan | Viable alternative | Under evaluation |
+| Approach | Status |
+| --- | --- |
+| Persistent n-gram index (2+3) | Experimental, opt-in. Not default, not supported, no confidentiality claim, not production-eligible |
+| Persistent deletion-variant index (r=1, r=2) | Experimental, opt-in. Deletion r=1 is a candidate only: insertion-vulnerable, leakage not characterized |
+| Exact blind index | Supported for equality lookup |
+| Decrypt-and-verify in the application | Supported fuzzy path |
 
-Latency numbers in the project's research notes measure candidate retrieval, not the full path from ciphertext to verified result. Compare them with that in mind.
+## What the evaluation showed
+
+Measurements come from public name lists at 10,000 records per field, five seeds, on one
+machine. They are findings, not a verdict, and the strongest supported wording is "not
+falsified under named attacks in this evaluation".
+
+- Dictionary matching recovered in-dictionary values for every algorithm (top-1: n-gram
+  0.68-0.79, deletion r=1 0.05-0.15, exact control 0.00-0.10).
+- Chosen-plaintext insertion decoding was the strongest attack for every algorithm,
+  including the exact control (0.65-1.000). Ingestion trust is therefore an explicit
+  deployment assumption.
+- Out-of-dictionary values had no exact recovery by the tested attacks, but partial string
+  leakage was observed. This is not a guarantee.
+- Index-key compromise identifies every in-dictionary record. Cross-tenant indexes with
+  different keys had no token overlap, yet n-gram records were linkable by posting-frequency
+  signatures.
+
+See the repository's THREAT_MODEL.md and the reports on the public issue tracker for the
+full tables and caveats.
 
 ## Completeness
 
@@ -32,4 +51,6 @@ A search result is only complete relative to an explicit domain, and only if the
 
 ## Leakage
 
-An index stored in a database can reveal equality between values, token frequencies, overlap between records, candidate sets for a query, and access patterns. EFS has not yet completed its attack evaluation, so no configuration is approved as secure for production.
+An index stored in a database can reveal equality between values, token frequencies, overlap between records, candidate sets for a query, and access patterns. The attack evaluation has been run, but no configuration is approved as secure for production: the architecture decision and the independent review are not complete. No configuration is leakage-free.
+
+The Census 2000 surname dictionary is excluded from decision evidence because its licence and provenance are unverified.
