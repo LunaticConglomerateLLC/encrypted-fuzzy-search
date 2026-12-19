@@ -62,3 +62,4 @@ nav:
       - adr/0001-package-namespace-and-maven-coordinates.md
       - adr/0002-documentation-site-and-hosting.md
       - adr/0003-build-release-and-publishing-model.md
+      - adr/0004-fuzzy-index-confidentiality-and-ingestion.md
