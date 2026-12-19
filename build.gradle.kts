@@ -36,6 +36,7 @@ dependencyCheck {
 subprojects {
     apply(plugin = "java-library")
     apply(plugin = "jacoco")
+    apply(plugin = "maven-publish")
 
     group = rootProject.group
     version = rootProject.version
@@ -46,6 +47,40 @@ subprojects {
 
     extensions.configure<JavaPluginExtension> {
         withSourcesJar()
+        withJavadocJar()
+    }
+
+    extensions.configure<PublishingExtension> {
+        publications {
+            create<MavenPublication>("maven") {
+                artifactId = "efs-${project.name}"
+                from(components["java"])
+                pom {
+                    name.set("EFS ${project.name}")
+                    description.set("Encrypted Fuzzy Search: ${project.name} module.")
+                    url.set("https://wearelunatic.com/encrypted-fuzzy-search/")
+                    licenses {
+                        license {
+                            name.set("Apache License, Version 2.0")
+                            url.set("https://www.apache.org/licenses/LICENSE-2.0")
+                        }
+                    }
+                    developers {
+                        developer {
+                            name.set("Lunatic Conglomerate")
+                            url.set("https://wearelunatic.com/")
+                        }
+                    }
+                    scm {
+                        connection.set(
+                            "scm:git:https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search.git")
+                        developerConnection.set(
+                            "scm:git:ssh://git@github.com/LunaticConglomerateLLC/encrypted-fuzzy-search.git")
+                        url.set("https://github.com/LunaticConglomerateLLC/encrypted-fuzzy-search")
+                    }
+                }
+            }
+        }
     }
 
     tasks.withType<JavaCompile>().configureEach {
