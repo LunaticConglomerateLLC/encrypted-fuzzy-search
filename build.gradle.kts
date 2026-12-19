@@ -1,7 +1,7 @@
 plugins {
     base
     jacoco
-    id("com.diffplug.spotless") version "8.10.4"
+    id("com.diffplug.spotless") version "8.12.0"
     id("org.owasp.dependencycheck") version "13.0.0"
     id("org.cyclonedx.bom") version "3.5.1"
 }
