@@ -41,9 +41,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Require the ref to be on main
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch origin main
-          git merge-base --is-ancestor HEAD origin/main
+          git fetch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" main
+          git merge-base --is-ancestor HEAD FETCH_HEAD
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
